@@ -260,11 +260,11 @@ export const RateChartTable: React.FC<RateChartTableProps> = ({
                       </button>
                     )}
 
-                    {/* Delete (if DRAFT) */}
-                    {isDraft && (
+                    {/* Delete (any non-ACTIVE chart: DRAFT, INACTIVE, ARCHIVED) */}
+                    {!isActive && (
                       <button
                         onClick={() => onDelete(chart)}
-                        title={t('rateChart', 'deleteDraft')}
+                        title={isDraft ? t('rateChart', 'deleteDraft') : t('common', 'delete')}
                         className="p-1.5 text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
