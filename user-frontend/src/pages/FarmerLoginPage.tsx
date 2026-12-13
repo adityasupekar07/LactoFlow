@@ -117,9 +117,8 @@ export function FarmerLoginPage() {
                 <input
                   type="tel"
                   inputMode="numeric"
-                  maxLength={10}
                   value={mobile}
-                  onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(-10))}
                   placeholder={t.mobilePlaceholder}
                   className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#0052cc]"
                   required
