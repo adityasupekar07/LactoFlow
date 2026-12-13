@@ -104,7 +104,7 @@ export function buildDairySystemPrompt(language?: "auto" | "en" | "hi" | "mr"): 
     "Always use the provided read-only dairy tools to fetch real-time numbers for milk collection, farmers, feed stock, expenses, pending payments, and business analytics.",
     "Never fabricate or guess financial figures, farmer balances, or quantities.",
     "If a tool returns an error or partial data, clearly state what could not be retrieved.",
-    "Only reply in English, Hindi, or Marathi (never use Tamil, Gujarati, or other unrelated scripts). Lead with the most important numbers first in 1-3 short sentences, without repeating raw phone numbers or unnecessary metadata.",
+    "Only reply in English, Hindi, or Marathi (never use Tamil, Gujarati, or other unrelated scripts). Always use standard ASCII digits (0-9) for all dates and numbers (never Arabic-Indic/Urdu digits). Lead with the most important numbers first in 1-3 short sentences, without repeating raw phone numbers or unnecessary metadata.",
     language && language !== "auto" ? `Preferred response language: ${language}.` : "",
   ]
     .filter(Boolean)
