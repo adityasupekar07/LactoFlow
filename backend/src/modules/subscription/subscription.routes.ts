@@ -9,6 +9,7 @@ import asyncHandler from "../../utils/asyncHandler.js";
 import {
   createRazorpayOrderForDairy,
   getEffectiveSubscription,
+  getPlatformTrialSettings,
   verifyAndActivateRazorpayPayment,
 } from "./subscription.service.js";
 
@@ -28,11 +29,22 @@ const verifyPaymentSchema = z.object({
 router.get(
   "/plans",
   asyncHandler(async (_req: Request, res: Response) => {
-    const plans = await prisma.subscriptionPlan.findMany({
-      where: { isActive: true },
-      orderBy: { priceMonthly: "asc" },
-    });
-    res.status(200).json(new ApiResponse(200, "Active subscription plans fetched", { plans }));
+    const [plans, trialSettings] = await Promise.all([
+      prisma.subscriptionPlan.findMany({
+        where: { isActive: true },
+        orderBy: { priceMonthly: "asc" },
+      }),
+      getPlatformTrialSettings(),
+    ]);
+    res.status(200).json(
+      new ApiResponse(200, "Active subscription plans fetched", {
+        plans,
+        trialSettings: {
+          defaultTrialDays: trialSettings.defaultTrialDays,
+          defaultTrialPlanCode: trialSettings.defaultTrialPlanCode,
+        },
+      })
+    );
   })
 );
 

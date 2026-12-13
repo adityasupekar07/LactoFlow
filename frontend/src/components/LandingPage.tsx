@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useUIStore, useAuthStore, useTranslation } from '../store';
+import { request } from '../utils/api';
 import LanguageSelector from './LanguageSelector';
 import { 
   Milk, 
@@ -13,8 +14,27 @@ import {
   Menu,
   X,
   CreditCard,
-  Coins
+  Coins,
+  Sparkles,
+  Loader2
 } from 'lucide-react';
+
+interface LandingPlanItem {
+  id: string;
+  name: string;
+  code: string;
+  description?: string | null;
+  priceMonthly: number | string;
+  priceYearly: number | string;
+  maxFarmers: number;
+  aiEnabled: boolean;
+  features?: string[] | null;
+}
+
+interface LandingTrialSettings {
+  defaultTrialDays: number;
+  defaultTrialPlanCode: string;
+}
 
 export default function LandingPage() {
   const setView = useUIStore((state) => state.setView);
@@ -26,10 +46,25 @@ export default function LandingPage() {
 
   const [activeTab, setActiveTab] = useState<'collection' | 'farmers' | 'feed'>('collection');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [plans, setPlans] = useState<LandingPlanItem[]>([]);
+  const [trialSettings, setTrialSettings] = useState<LandingTrialSettings | null>(null);
+  const [plansLoading, setPlansLoading] = useState(true);
+  const [billingCycle, setBillingCycle] = useState<'MONTHLY' | 'YEARLY'>('MONTHLY');
 
-  // Initialize auth state from local storage on mount
+  // Initialize auth state from local storage on mount and load configured plans
   useEffect(() => {
     initialize();
+    request<{ plans: LandingPlanItem[]; trialSettings?: LandingTrialSettings }>('/subscription/plans')
+      .then((res) => {
+        setPlans(res.plans || []);
+        if (res.trialSettings) {
+          setTrialSettings(res.trialSettings);
+        }
+      })
+      .catch(() => {
+        // Silently ignore on landing page if backend is unreachable
+      })
+      .finally(() => setPlansLoading(false));
   }, []);
 
   // Mock states for interactive sections on the landing page
@@ -105,7 +140,7 @@ export default function LandingPage() {
                   </div>
                 </div>
 
-                <a href="#" className="text-sm font-semibold text-[#505f79] hover:text-[#091e42] transition">{t('nav', 'pricing')}</a>
+                <a href="#pricing" className="text-sm font-semibold text-[#505f79] hover:text-[#091e42] transition">{t('nav', 'pricing')}</a>
                 <a href="#" className="text-sm font-semibold text-[#505f79] hover:text-[#091e42] transition">{t('nav', 'caseStudies')}</a>
               </nav>
             </div>
@@ -184,7 +219,7 @@ export default function LandingPage() {
           <div className="lg:hidden border-b border-[#dfe1e6] bg-[#fafbfc] px-4 pt-2 pb-6 space-y-3 shadow-md">
             <a href="#" className="block py-2 text-sm text-[#505f79] hover:text-[#091e42] font-semibold">{t('nav', 'features')}</a>
             <a href="#" className="block py-2 text-sm text-[#505f79] hover:text-[#091e42] font-semibold">{t('nav', 'rateSheets')}</a>
-            <a href="#" className="block py-2 text-sm text-[#505f79] hover:text-[#091e42] font-semibold">{t('nav', 'pricing')}</a>
+            <a href="#pricing" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm text-[#505f79] hover:text-[#091e42] font-semibold">{t('nav', 'pricing')}</a>
             {user ? (
               <div className="pt-2 flex flex-col gap-2">
                 <button 
@@ -615,6 +650,145 @@ export default function LandingPage() {
 
           </div>
 
+        </div>
+      </section>
+
+      {/* ─────────────────────────────────────────────────────────────
+          SUBSCRIPTION PLANS & TRIAL (Live from Admin Panel)
+          ───────────────────────────────────────────────────────────── */}
+      <section id="pricing" className="py-20 bg-white relative border-t border-[#dfe1e6]/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
+            {trialSettings && (
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#0052cc] text-xs font-bold">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Start with a {trialSettings.defaultTrialDays}-day free trial — no card required</span>
+              </div>
+            )}
+            <h2 className="text-3xl font-display font-bold text-[#091e42]">
+              Simple, Transparent Plans for Every Dairy
+            </h2>
+            <p className="text-sm text-[#505f79] font-medium">
+              Plans and trial periods are synced live with our platform configuration. Upgrade or renew anytime via Razorpay.
+            </p>
+
+            <div className="pt-2 flex justify-center">
+              <div className="inline-flex items-center bg-[#f4f5f7] border border-[#dfe1e6] rounded-xl p-1">
+                <button
+                  type="button"
+                  onClick={() => setBillingCycle('MONTHLY')}
+                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                    billingCycle === 'MONTHLY'
+                      ? 'bg-[#0052cc] text-white shadow-sm'
+                      : 'text-[#505f79] hover:text-[#091e42]'
+                  }`}
+                >
+                  Monthly
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBillingCycle('YEARLY')}
+                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                    billingCycle === 'YEARLY'
+                      ? 'bg-[#0052cc] text-white shadow-sm'
+                      : 'text-[#505f79] hover:text-[#091e42]'
+                  }`}
+                >
+                  Yearly
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {plansLoading ? (
+            <div className="py-12 flex items-center justify-center gap-2 text-sm text-[#505f79]">
+              <Loader2 className="w-5 h-5 animate-spin text-[#0052cc]" />
+              <span>Loading subscription plans...</span>
+            </div>
+          ) : plans.length === 0 ? (
+            <div className="text-center py-10 text-sm text-[#505f79] bg-[#fafbfc] border border-[#dfe1e6] rounded-2xl">
+              Subscription plans are currently being configured. Sign up to start your free trial!
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {plans.map((plan) => {
+                const price =
+                  billingCycle === 'YEARLY'
+                    ? Number(plan.priceYearly || 0)
+                    : Number(plan.priceMonthly || 0);
+                const isDefaultTrial = trialSettings?.defaultTrialPlanCode === plan.code;
+
+                return (
+                  <div
+                    key={plan.id}
+                    className={`rounded-2xl p-6 flex flex-col justify-between transition duration-200 ${
+                      isDefaultTrial
+                        ? 'bg-[#f8fbff] border-2 border-[#0052cc] shadow-lg'
+                        : 'bg-white border border-[#dfe1e6] hover:shadow-md'
+                    }`}
+                  >
+                    <div className="space-y-4">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <h3 className="text-lg font-extrabold text-[#091e42] font-display">{plan.name}</h3>
+                          <span className="text-[11px] font-mono text-[#505f79]">{plan.code}</span>
+                        </div>
+                        {isDefaultTrial && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#0052cc] text-white text-[10px] font-bold uppercase tracking-wider">
+                            {trialSettings?.defaultTrialDays}d Trial Plan
+                          </span>
+                        )}
+                      </div>
+
+                      {plan.description && (
+                        <p className="text-xs text-[#505f79] leading-relaxed">{plan.description}</p>
+                      )}
+
+                      <div className="pt-1">
+                        <span className="text-3xl font-black text-[#091e42]">
+                          ₹{price.toLocaleString('en-IN')}
+                        </span>
+                        <span className="text-xs text-[#505f79] font-semibold">
+                          /{billingCycle === 'YEARLY' ? 'year' : 'month'}
+                        </span>
+                      </div>
+
+                      <div className="border-t border-[#dfe1e6]/70 pt-4 space-y-2 text-xs text-[#172b4d]">
+                        <div className="flex items-center gap-2 font-semibold">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <span>Up to {plan.maxFarmers.toLocaleString('en-IN')} farmers</span>
+                        </div>
+                        <div className="flex items-center gap-2 font-semibold">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <span>{plan.aiEnabled ? 'AI Voice & Analytics Assistant Included' : 'Core Dairy & Billing Tools'}</span>
+                        </div>
+                        {Array.isArray(plan.features) &&
+                          plan.features.map((feat, idx) => (
+                            <div key={idx} className="flex items-center gap-2">
+                              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                              <span>{feat}</span>
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => (user ? setView('dashboard') : setAuthModal('register'))}
+                      className={`mt-6 w-full py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
+                        isDefaultTrial
+                          ? 'bg-[#0052cc] hover:bg-[#0747a6] text-white shadow-sm'
+                          : 'bg-[#f4f5f7] hover:bg-[#ebecf0] text-[#091e42]'
+                      }`}
+                    >
+                      {user ? 'Go to Dashboard' : `Start ${trialSettings?.defaultTrialDays ?? 15}-Day Free Trial`}
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
