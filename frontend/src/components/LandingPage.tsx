@@ -939,7 +939,7 @@ export default function LandingPage() {
 
                     <button
                       type="button"
-                      onClick={() => (user ? setView('dashboard') : setAuthModal('register'))}
+                      onClick={() => (user ? setView('dashboard') : setAuthModal(true, 'register'))}
                       className={`mt-6 w-full py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
                         isDefaultTrial
                           ? 'bg-[#0052cc] hover:bg-[#0747a6] text-white shadow-sm'
