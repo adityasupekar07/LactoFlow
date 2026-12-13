@@ -108,6 +108,37 @@ export interface Translations {
     pricingCoreTools: string;
     pricingGoToDashboard: string;
     pricingStartTrial: string;
+    aiBadge: string;
+    aiTitle: string;
+    aiSubtitle: string;
+    aiPoint1Title: string;
+    aiPoint1Desc: string;
+    aiPoint2Title: string;
+    aiPoint2Desc: string;
+    aiPoint3Title: string;
+    aiPoint3Desc: string;
+    aiPoint4Title: string;
+    aiPoint4Desc: string;
+    aiDemoUserQuery: string;
+    aiDemoReplySummary: string;
+    aiDemoMetricLitres: string;
+    aiDemoMetricFat: string;
+    aiDemoMetricAmount: string;
+    aiDemoVoiceBadge: string;
+    allFeaturesTitle: string;
+    allFeaturesSubtitle: string;
+    feat1Title: string;
+    feat1Desc: string;
+    feat2Title: string;
+    feat2Desc: string;
+    feat3Title: string;
+    feat3Desc: string;
+    feat4Title: string;
+    feat4Desc: string;
+    feat5Title: string;
+    feat5Desc: string;
+    feat6Title: string;
+    feat6Desc: string;
   };
   auth: {
     signInTitle: string;
@@ -474,6 +505,37 @@ export const translations: Record<Language, Translations> = {
       pricingCoreTools: 'Core Dairy & Billing Tools',
       pricingGoToDashboard: 'Go to Dashboard',
       pricingStartTrial: 'Start {days}-Day Free Trial',
+      aiBadge: 'Smart Dairy AI Assistant',
+      aiTitle: 'Ask Your Dairy Data Anything — By Voice or Text',
+      aiSubtitle: 'Powered by real-time dairy analytics. Speak or type in Marathi, Hindi, or English to check today’s milk collection, farmer dues, rate charts, and weekly trends in seconds.',
+      aiPoint1Title: 'Multilingual Voice & Text',
+      aiPoint1Desc: 'Ask naturally in Marathi, Hindi, or English with instant voice replies.',
+      aiPoint2Title: '12+ Live Dairy Analytics Tools',
+      aiPoint2Desc: 'Query daily totals, 7-day trends, farmer balances, and pending bills.',
+      aiPoint3Title: 'Instant Farmer & Ledger Lookup',
+      aiPoint3Desc: 'Say “Farmer #1 today’s collection” to get exact litres, FAT/SNF, and dues.',
+      aiPoint4Title: 'Dairy-Scoped & Private',
+      aiPoint4Desc: 'Answers strictly from your dairy’s live database with full tenant isolation.',
+      aiDemoUserQuery: '“Show today’s total milk collection and average FAT.”',
+      aiDemoReplySummary: 'Today’s milk collection is 486.5 L across 34 entries with an average FAT of 4.3%.',
+      aiDemoMetricLitres: 'Total Litres',
+      aiDemoMetricFat: 'Avg FAT',
+      aiDemoMetricAmount: 'Total Value',
+      aiDemoVoiceBadge: 'Voice Reply Ready · EN / HI / MR',
+      allFeaturesTitle: 'Everything You Need to Run a Modern Dairy',
+      allFeaturesSubtitle: 'Built for village collection centers, chilling units, and multi-shift dairies with zero paperwork.',
+      feat1Title: 'Morning & Evening Shifts',
+      feat1Desc: 'Fast shift-wise milk intake for Cow, Buffalo, and Mix milk with automatic rate calculation.',
+      feat2Title: 'FAT/SNF Rate Matrix & Excel',
+      feat2Desc: 'Configure Base + Differential or upload FAT × SNF Excel matrices with live table preview.',
+      feat3Title: 'Feed Sales & Cash Advances',
+      feat3Desc: 'Track cattle feed inventory and farmer advances with automatic deduction during billing.',
+      feat4Title: 'One-Click Billing & Receipts',
+      feat4Desc: 'Settle weekly, 10-day, 15-day, or monthly cycles with print-ready farmer bills.',
+      feat5Title: 'AI Voice & Chat Assistant',
+      feat5Desc: 'Hands-free voice analytics and instant insights in English, Hindi, and Marathi.',
+      feat6Title: 'Multi-Language & Cloud Sync',
+      feat6Desc: 'Switch effortlessly between English, Hindi, and Marathi with secure cloud backups.',
     },
     auth: {
       signInTitle: 'Sign In to LactoFlow',
@@ -838,6 +900,37 @@ export const translations: Record<Language, Translations> = {
       pricingCoreTools: 'मुख्य डेयरी और बिलिंग टूल्स',
       pricingGoToDashboard: 'डैशबोर्ड पर जाएं',
       pricingStartTrial: '{days}-दिन का निःशुल्क ट्रायल शुरू करें',
+      aiBadge: 'स्मार्ट डेयरी AI असिस्टेंट',
+      aiTitle: 'अपने डेयरी डेटा से कुछ भी पूछें — आवाज़ या टेक्स्ट से',
+      aiSubtitle: 'रियल-टाइम डेयरी एनालिटिक्स द्वारा संचालित। आज का दूध संग्रह, किसान बकाया, दर चार्ट और साप्ताहिक रुझान जानने के लिए मराठी, हिंदी या अंग्रेजी में बोलें या लिखें।',
+      aiPoint1Title: 'बहुभाषी आवाज़ और टेक्स्ट',
+      aiPoint1Desc: 'मराठी, हिंदी या अंग्रेजी में सहजता से पूछें और तुरंत वॉइस उत्तर पाएं।',
+      aiPoint2Title: '12+ लाइव डेयरी एनालिटिक्स टूल्स',
+      aiPoint2Desc: 'दैनिक कुल, 7-दिन के रुझान, किसान बैलेंस और लंबित बिल तुरंत देखें।',
+      aiPoint3Title: 'तुरंत किसान और खाता खोज',
+      aiPoint3Desc: '“किसान #1 का आज का संग्रह” बोलें और सटीक लीटर, FAT/SNF व बकाया पाएं।',
+      aiPoint4Title: 'पूर्णतः सुरक्षित और डेयरी-केंद्रित',
+      aiPoint4Desc: 'केवल आपकी डेयरी के लाइव डेटाबेस से सटीक और सुरक्षित उत्तर।',
+      aiDemoUserQuery: '“आज का कुल दूध संग्रह और औसत FAT दिखाएं।”',
+      aiDemoReplySummary: 'आज 34 प्रविष्टियों में कुल 486.5 लीटर दूध संग्रह हुआ है और औसत FAT 4.3% है।',
+      aiDemoMetricLitres: 'कुल लीटर',
+      aiDemoMetricFat: 'औसत FAT',
+      aiDemoMetricAmount: 'कुल राशि',
+      aiDemoVoiceBadge: 'वॉइस उत्तर तैयार · EN / HI / MR',
+      allFeaturesTitle: 'आधुनिक डेयरी चलाने के लिए हर आवश्यक सुविधा',
+      allFeaturesSubtitle: 'ग्रामीण संग्रह केंद्रों और बहु-शिफ्ट डेयरियों के लिए बिना कागजी कार्रवाई के संपूर्ण समाधान।',
+      feat1Title: 'सुबह और शाम की शिफ्ट',
+      feat1Desc: 'गाय, भैंस और मिश्रित दूध के लिए ऑटो-रेट गणना के साथ तेज़ शिफ्ट प्रविष्टि।',
+      feat2Title: 'FAT/SNF दर मैट्रिक्स और Excel',
+      feat2Desc: 'बेस + डिफरेंशियल सेट करें या लाइव प्रीव्यू के साथ FAT × SNF Excel अपलोड करें।',
+      feat3Title: 'पशु आहार और नकद अग्रिम',
+      feat3Desc: 'पशु आहार स्टॉक और किसान अग्रिम ट्रैक करें, बिलिंग में स्वतः कटौती के साथ।',
+      feat4Title: 'वन-क्लिक बिलिंग और रसीद',
+      feat4Desc: 'साप्ताहिक, 10-दिन, 15-दिन या मासिक बिल प्रिंट-रेडी रसीदों के साथ निपटाएं।',
+      feat5Title: 'AI वॉइस और चैट असिस्टेंट',
+      feat5Desc: 'अंग्रेजी, हिंदी और मराठी में हैंड्स-फ्री वॉइस एनालिटिक्स और तुरंत जानकारी।',
+      feat6Title: 'बहुभाषी और क्लाउड सिंक',
+      feat6Desc: 'सुरक्षित क्लाउड बैकअप के साथ अंग्रेजी, हिंदी और मराठी में आसानी से काम करें।',
     },
     auth: {
       signInTitle: 'लेक्टोफ्लो में साइन इन करें',
@@ -1202,6 +1295,37 @@ export const translations: Record<Language, Translations> = {
       pricingCoreTools: 'मुख्य डेअरी आणि बिलिंग टूल्स',
       pricingGoToDashboard: 'डॅशबोर्डवर जा',
       pricingStartTrial: '{days}-दिवसांची मोफत ट्रायल सुरू करा',
+      aiBadge: 'स्मार्ट डेअरी AI असिस्टंट',
+      aiTitle: 'तुमच्या डेअरी डेटाबद्दल काहीही विचारा — आवाजाने किंवा मजकुराने',
+      aiSubtitle: 'रिअल-टाइम डेअरी अ‍ॅनालिटिक्ससह. आजचे दूध संकलन, शेतकरी थकबाकी, दर पत्रक आणि साप्ताहिक अहवाल पाहण्यासाठी मराठी, हिंदी किंवा इंग्रजीमध्ये बोला किंवा टाइप करा.',
+      aiPoint1Title: 'बहुभाषिक आवाज आणि चॅट',
+      aiPoint1Desc: 'मराठी, हिंदी किंवा इंग्रजीत सहज विचारा आणि थेट आवाजात उत्तर ऐका.',
+      aiPoint2Title: '१२+ थेट डेअरी अ‍ॅनालिटिक्स टूल्स',
+      aiPoint2Desc: 'दैनिक संकलन, ७ दिवसांचा कल, शेतकरी शिल्लक आणि प्रलंबित बिले पहा.',
+      aiPoint3Title: 'झटपट शेतकरी व खाते तपासणी',
+      aiPoint3Desc: '“शेतकरी #1 चे आजचे संकलन” विचारताच अचूक लिटर, FAT/SNF आणि रक्कम मिळते.',
+      aiPoint4Title: 'पूर्णपणे सुरक्षित आणि डेअरीपुरते मर्यादित',
+      aiPoint4Desc: 'केवळ तुमच्या डेअरीच्या लाइव्ह डेटाबेसमधून अचूक आणि सुरक्षित उत्तरे.',
+      aiDemoUserQuery: '“आजचे एकूण दूध संकलन आणि सरासरी FAT दाखवा.”',
+      aiDemoReplySummary: 'आज ३४ नोंदींमध्ये एकूण ४८६.५ लिटर दूध संकलन झाले असून सरासरी FAT ४.३% आहे.',
+      aiDemoMetricLitres: 'एकूण लिटर',
+      aiDemoMetricFat: 'सरासरी FAT',
+      aiDemoMetricAmount: 'एकूण रक्कम',
+      aiDemoVoiceBadge: 'व्हॉइस उत्तर तयार · EN / HI / MR',
+      allFeaturesTitle: 'आधुनिक डेअरी चालवण्यासाठी लागणाऱ्या सर्व सुविधा',
+      allFeaturesSubtitle: 'गावातील संकलन केंद्र आणि मोठ्या डेअरींसाठी कागदपत्रांशिवाय संपूर्ण डिजिटल प्रणाली.',
+      feat1Title: 'सकाळ व संध्याकाळ शिफ्ट संकलन',
+      feat1Desc: 'गाय, म्हैस आणि मिक्स दुधासाठी स्वयंचलित दर गणनेसह जलद नोंदी.',
+      feat2Title: 'FAT/SNF दर तक्ता आणि Excel',
+      feat2Desc: 'बेस + डिफरेंशियल सेट करा किंवा लाइव्ह प्रिव्ह्यूसह FAT × SNF Excel अपलोड करा.',
+      feat3Title: 'पशुखाद्य विक्री व उचल व्यवस्थापन',
+      feat3Desc: 'पशुखाद्य साठा आणि शेतकरी उचल नोंदवा; बिलातून आपोआप वजावट होते.',
+      feat4Title: 'एका क्लिकमध्ये बिलिंग व पावत्या',
+      feat4Desc: 'साप्ताहिक, १०-दिवसीय, १५-दिवसीय किंवा मासिक बिले प्रिंट पावत्यांसह तयार करा.',
+      feat5Title: 'AI व्हॉइस आणि चॅट असिस्टंट',
+      feat5Desc: 'इंग्रजी, हिंदी आणि मराठीतून हँड्स-फ्री व्हॉइस अ‍ॅनालिटिक्स आणि झटपट माहिती.',
+      feat6Title: 'बहुभाषिक इंटरफेस व क्लाउड सिंक',
+      feat6Desc: 'सुरक्षित क्लाउड बॅकअपसह इंग्रजी, हिंदी आणि मराठीमध्ये सहज वापर.',
     },
     auth: {
       signInTitle: 'लॅक्टोफ्लो मध्ये साइन इन करा',

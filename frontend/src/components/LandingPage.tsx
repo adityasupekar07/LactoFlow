@@ -16,7 +16,14 @@ import {
   CreditCard,
   Coins,
   Sparkles,
-  Loader2
+  Loader2,
+  Mic,
+  BarChart3,
+  ShieldCheck,
+  FileSpreadsheet,
+  Receipt,
+  Globe,
+  Volume2
 } from 'lucide-react';
 
 interface LandingPlanItem {
@@ -140,8 +147,9 @@ export default function LandingPage() {
                   </div>
                 </div>
 
+                <a href="#ai-assistant" className="text-sm font-semibold text-[#505f79] hover:text-[#091e42] transition">{t('landing', 'aiBadge')}</a>
                 <a href="#pricing" className="text-sm font-semibold text-[#505f79] hover:text-[#091e42] transition">{t('nav', 'pricing')}</a>
-                <a href="#" className="text-sm font-semibold text-[#505f79] hover:text-[#091e42] transition">{t('nav', 'caseStudies')}</a>
+                <a href="#features" className="text-sm font-semibold text-[#505f79] hover:text-[#091e42] transition">{t('nav', 'features')}</a>
               </nav>
             </div>
 
@@ -217,8 +225,8 @@ export default function LandingPage() {
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
           <div className="lg:hidden border-b border-[#dfe1e6] bg-[#fafbfc] px-4 pt-2 pb-6 space-y-3 shadow-md">
-            <a href="#" className="block py-2 text-sm text-[#505f79] hover:text-[#091e42] font-semibold">{t('nav', 'features')}</a>
-            <a href="#" className="block py-2 text-sm text-[#505f79] hover:text-[#091e42] font-semibold">{t('nav', 'rateSheets')}</a>
+            <a href="#features" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm text-[#505f79] hover:text-[#091e42] font-semibold">{t('nav', 'features')}</a>
+            <a href="#ai-assistant" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm text-[#505f79] hover:text-[#091e42] font-semibold">{t('landing', 'aiBadge')}</a>
             <a href="#pricing" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm text-[#505f79] hover:text-[#091e42] font-semibold">{t('nav', 'pricing')}</a>
             {user ? (
               <div className="pt-2 flex flex-col gap-2">
@@ -650,6 +658,151 @@ export default function LandingPage() {
 
           </div>
 
+        </div>
+      </section>
+
+      {/* ─────────────────────────────────────────────────────────────
+          AI VOICE & ANALYTICS ASSISTANT SHOWCASE
+          ───────────────────────────────────────────────────────────── */}
+      <section id="ai-assistant" className="py-20 bg-gradient-to-br from-[#091e42] via-[#0d2d62] to-[#0052cc] text-white relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            {/* Left: AI Capabilities */}
+            <div className="lg:col-span-6 space-y-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-blue-100 text-xs font-bold">
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                <span>{t('landing', 'aiBadge')}</span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-display font-bold leading-tight">
+                {t('landing', 'aiTitle')}
+              </h2>
+              <p className="text-sm text-blue-100/90 leading-relaxed">
+                {t('landing', 'aiSubtitle')}
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <div className="bg-white/10 border border-white/15 rounded-xl p-4 space-y-1.5 backdrop-blur-xs">
+                  <div className="flex items-center gap-2 text-sm font-bold text-white">
+                    <Mic className="w-4 h-4 text-amber-300 shrink-0" />
+                    <span>{t('landing', 'aiPoint1Title')}</span>
+                  </div>
+                  <p className="text-xs text-blue-100/80 leading-relaxed">{t('landing', 'aiPoint1Desc')}</p>
+                </div>
+
+                <div className="bg-white/10 border border-white/15 rounded-xl p-4 space-y-1.5 backdrop-blur-xs">
+                  <div className="flex items-center gap-2 text-sm font-bold text-white">
+                    <BarChart3 className="w-4 h-4 text-emerald-300 shrink-0" />
+                    <span>{t('landing', 'aiPoint2Title')}</span>
+                  </div>
+                  <p className="text-xs text-blue-100/80 leading-relaxed">{t('landing', 'aiPoint2Desc')}</p>
+                </div>
+
+                <div className="bg-white/10 border border-white/15 rounded-xl p-4 space-y-1.5 backdrop-blur-xs">
+                  <div className="flex items-center gap-2 text-sm font-bold text-white">
+                    <Users className="w-4 h-4 text-sky-300 shrink-0" />
+                    <span>{t('landing', 'aiPoint3Title')}</span>
+                  </div>
+                  <p className="text-xs text-blue-100/80 leading-relaxed">{t('landing', 'aiPoint3Desc')}</p>
+                </div>
+
+                <div className="bg-white/10 border border-white/15 rounded-xl p-4 space-y-1.5 backdrop-blur-xs">
+                  <div className="flex items-center gap-2 text-sm font-bold text-white">
+                    <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" />
+                    <span>{t('landing', 'aiPoint4Title')}</span>
+                  </div>
+                  <p className="text-xs text-blue-100/80 leading-relaxed">{t('landing', 'aiPoint4Desc')}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Live AI Conversation Preview Card */}
+            <div className="lg:col-span-6">
+              <div className="bg-white text-[#091e42] rounded-2xl shadow-2xl border border-white/20 p-6 space-y-5">
+                <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0052cc] to-[#2684ff] flex items-center justify-center text-white">
+                      <Sparkles className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="text-sm font-extrabold text-[#091e42]">{t('landing', 'aiBadge')}</div>
+                      <div className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
+                        <Volume2 className="w-3 h-3" /> {t('landing', 'aiDemoVoiceBadge')}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* User Query Bubble */}
+                <div className="flex justify-end">
+                  <div className="bg-[#0052cc] text-white text-xs font-semibold px-4 py-2.5 rounded-2xl rounded-tr-sm max-w-[85%] shadow-sm">
+                    {t('landing', 'aiDemoUserQuery')}
+                  </div>
+                </div>
+
+                {/* AI Response Card */}
+                <div className="bg-[#f4f5f7] border border-[#dfe1e6] rounded-2xl rounded-tl-sm p-4 space-y-3">
+                  <p className="text-xs font-semibold text-[#172b4d] leading-relaxed">
+                    {t('landing', 'aiDemoReplySummary')}
+                  </p>
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div className="bg-white border border-gray-200 rounded-xl p-2.5 text-center">
+                      <div className="text-[10px] font-bold uppercase text-gray-500">{t('landing', 'aiDemoMetricLitres')}</div>
+                      <div className="text-sm font-black text-[#0052cc] mt-0.5">486.5 L</div>
+                    </div>
+                    <div className="bg-white border border-gray-200 rounded-xl p-2.5 text-center">
+                      <div className="text-[10px] font-bold uppercase text-gray-500">{t('landing', 'aiDemoMetricFat')}</div>
+                      <div className="text-sm font-black text-emerald-600 mt-0.5">4.3 %</div>
+                    </div>
+                    <div className="bg-white border border-gray-200 rounded-xl p-2.5 text-center">
+                      <div className="text-[10px] font-bold uppercase text-gray-500">{t('landing', 'aiDemoMetricAmount')}</div>
+                      <div className="text-sm font-black text-[#091e42] mt-0.5">₹21,406</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─────────────────────────────────────────────────────────────
+          COMPLETE PLATFORM FEATURES GRID
+          ───────────────────────────────────────────────────────────── */}
+      <section id="features" className="py-20 bg-[#fafbfc] border-t border-[#dfe1e6]/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
+            <h2 className="text-3xl font-display font-bold text-[#091e42]">
+              {t('landing', 'allFeaturesTitle')}
+            </h2>
+            <p className="text-sm text-[#505f79] font-medium">
+              {t('landing', 'allFeaturesSubtitle')}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[
+              { icon: Milk, title: t('landing', 'feat1Title'), desc: t('landing', 'feat1Desc'), color: 'bg-blue-50 text-[#0052cc]' },
+              { icon: FileSpreadsheet, title: t('landing', 'feat2Title'), desc: t('landing', 'feat2Desc'), color: 'bg-amber-50 text-amber-700' },
+              { icon: ShoppingBag, title: t('landing', 'feat3Title'), desc: t('landing', 'feat3Desc'), color: 'bg-emerald-50 text-emerald-700' },
+              { icon: Receipt, title: t('landing', 'feat4Title'), desc: t('landing', 'feat4Desc'), color: 'bg-purple-50 text-purple-700' },
+              { icon: Sparkles, title: t('landing', 'feat5Title'), desc: t('landing', 'feat5Desc'), color: 'bg-indigo-50 text-indigo-700' },
+              { icon: Globe, title: t('landing', 'feat6Title'), desc: t('landing', 'feat6Desc'), color: 'bg-sky-50 text-sky-700' },
+            ].map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={idx}
+                  className="bg-white border border-[#dfe1e6] rounded-2xl p-6 hover:shadow-lg hover:-translate-y-0.5 transition duration-200 space-y-3"
+                >
+                  <div className={`w-11 h-11 rounded-xl ${item.color} flex items-center justify-center`}>
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-base font-extrabold text-[#091e42] font-display">{item.title}</h3>
+                  <p className="text-xs text-[#505f79] leading-relaxed font-medium">{item.desc}</p>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
