@@ -74,6 +74,26 @@ export interface RateChartTranslations {
   importMatrixTitle: string;
   selectExcelFile: string;
   validateAndImport: string;
+  createSubtitle: string;
+  baseDifferentialDesc: string;
+  fatSnfTableDesc: string;
+  differentialConfigTitle: string;
+  differentialConfigDesc: string;
+  differentialConfigFatOnlyDesc: string;
+  fatDiffLabel: string;
+  snfDiffLabel: string;
+  unitStep: string;
+  qualityBoundaryLimits: string;
+  minFat: string;
+  maxFat: string;
+  minSnf: string;
+  maxSnf: string;
+  createDraftChart: string;
+  uploadAndValidateExcel: string;
+  savingDraft: string;
+  parsingValidating: string;
+  downloadTemplate: string;
+  chooseExcelFile: string;
 }
 
 export const rateChartTranslations: Record<Language, RateChartTranslations> = {
@@ -151,6 +171,26 @@ export const rateChartTranslations: Record<Language, RateChartTranslations> = {
     importMatrixTitle: 'Import FAT/SNF Excel Matrix',
     selectExcelFile: 'Select Excel (.xlsx / .xls) file',
     validateAndImport: 'Validate & Import Matrix',
+    createSubtitle: 'Set milk type, calculation method, and effective dates',
+    baseDifferentialDesc: 'Calculated dynamically from Base FAT/SNF standards and step increments.',
+    fatSnfTableDesc: 'Download Excel template, fill FAT × SNF rates, and upload spreadsheet.',
+    differentialConfigTitle: 'Base Differential Configuration',
+    differentialConfigDesc: 'Rate increases/decreases dynamically from the Base Standard for each 0.1 FAT/SNF step.',
+    differentialConfigFatOnlyDesc: 'Rate increases/decreases dynamically from the Base Standard for each 0.1 FAT step.',
+    fatDiffLabel: 'FAT Diff (₹ / 0.1 FAT)',
+    snfDiffLabel: 'SNF Diff (₹ / 0.1 SNF)',
+    unitStep: 'Unit Step',
+    qualityBoundaryLimits: 'Quality Boundary Limits (Clamps)',
+    minFat: 'Min FAT (%)',
+    maxFat: 'Max FAT (%)',
+    minSnf: 'Min SNF (%)',
+    maxSnf: 'Max SNF (%)',
+    createDraftChart: 'Create Draft Chart',
+    uploadAndValidateExcel: 'Upload & Validate Excel',
+    savingDraft: 'Saving Draft...',
+    parsingValidating: 'Parsing & Validating...',
+    downloadTemplate: 'Download Template',
+    chooseExcelFile: 'Choose Excel File',
   },
   hi: {
     title: 'रेट चार्ट प्रबंधन',
@@ -226,6 +266,26 @@ export const rateChartTranslations: Record<Language, RateChartTranslations> = {
     importMatrixTitle: 'FAT/SNF एक्सेल मैट्रिक्स इम्पोर्ट करें',
     selectExcelFile: 'एक्सेल (.xlsx / .xls) फ़ाइल चुनें',
     validateAndImport: 'सत्यापित करें और इम्पोर्ट करें',
+    createSubtitle: 'दूध प्रकार, गणना पद्धति और प्रभावी तिथियाँ चुनें',
+    baseDifferentialDesc: 'बेस FAT/SNF मानकों और स्टेप वृद्धि से स्वचालित गणना।',
+    fatSnfTableDesc: 'एक्सेल टेम्पलेट डाउनलोड करें, FAT × SNF दरें भरें और अपलोड करें।',
+    differentialConfigTitle: 'बेस डिफरेंशियल कॉन्फ़िगरेशन',
+    differentialConfigDesc: 'प्रत्येक 0.1 FAT/SNF स्टेप के लिए बेस मानक से दर घटती/बढ़ती है।',
+    differentialConfigFatOnlyDesc: 'प्रत्येक 0.1 FAT स्टेप के लिए बेस मानक से दर घटती/बढ़ती है।',
+    fatDiffLabel: 'FAT अंतर (₹ / 0.1 FAT)',
+    snfDiffLabel: 'SNF अंतर (₹ / 0.1 SNF)',
+    unitStep: 'यूनिट स्टेप',
+    qualityBoundaryLimits: 'गुणवत्ता सीमाएँ (Clamps)',
+    minFat: 'न्यूनतम FAT (%)',
+    maxFat: 'अधिकतम FAT (%)',
+    minSnf: 'न्यूनतम SNF (%)',
+    maxSnf: 'अधिकतम SNF (%)',
+    createDraftChart: 'ड्राफ्ट चार्ट बनाएं',
+    uploadAndValidateExcel: 'एक्सेल अपलोड और जाँचें',
+    savingDraft: 'ड्राफ्ट सहेजा जा रहा है...',
+    parsingValidating: 'जाँच हो रही है...',
+    downloadTemplate: 'टेम्पलेट डाउनलोड करें',
+    chooseExcelFile: 'एक्सेल फ़ाइल चुनें',
   },
   mr: {
     title: 'दर पत्रक व्यवस्थापन',
@@ -301,6 +361,26 @@ export const rateChartTranslations: Record<Language, RateChartTranslations> = {
     importMatrixTitle: 'FAT/SNF एक्सेल मॅट्रिक्स इम्पोर्ट करा',
     selectExcelFile: 'एक्सेल (.xlsx / .xls) फाइल निवडा',
     validateAndImport: 'तपासा आणि इम्पोर्ट करा',
+    createSubtitle: 'दूध प्रकार, गणना पद्धत आणि प्रभावी दिनांक निवडा',
+    baseDifferentialDesc: 'बेस FAT/SNF मानके आणि स्टेप वाढीनुसार आपोआप दर मोजला जातो.',
+    fatSnfTableDesc: 'एक्सेल टेम्पलेट डाउनलोड करा, FAT × SNF दर भरा आणि फाइल अपलोड करा.',
+    differentialConfigTitle: 'बेस डिफरेंशियल रचना',
+    differentialConfigDesc: 'प्रत्येक 0.1 FAT/SNF स्टेपनुसार बेस मानकावरून दर कमी/जास्त होतो.',
+    differentialConfigFatOnlyDesc: 'प्रत्येक 0.1 FAT स्टेपनुसार बेस मानकावरून दर कमी/जास्त होतो.',
+    fatDiffLabel: 'FAT फरक (₹ / 0.1 FAT)',
+    snfDiffLabel: 'SNF फरक (₹ / 0.1 SNF)',
+    unitStep: 'युनिट स्टेप',
+    qualityBoundaryLimits: 'गुणवत्ता मर्यादा (Clamps)',
+    minFat: 'किमान FAT (%)',
+    maxFat: 'कमाल FAT (%)',
+    minSnf: 'किमान SNF (%)',
+    maxSnf: 'कमाल SNF (%)',
+    createDraftChart: 'मसुदा दर पत्रक तयार करा',
+    uploadAndValidateExcel: 'एक्सेल अपलोड आणि तपासा',
+    savingDraft: 'मसुदा जतन होत आहे...',
+    parsingValidating: 'तपासणी सुरू आहे...',
+    downloadTemplate: 'टेम्पलेट डाउनलोड करा',
+    chooseExcelFile: 'एक्सेल फाइल निवडा',
   },
 };
 

@@ -17,7 +17,7 @@ import { DifferentialConfigForm } from './DifferentialConfigForm';
 import { MatrixGridPreview } from './MatrixGridPreview';
 import { useRateChartMutations } from '../rateChart.queries';
 import { rateChartApi } from '../rateChart.api';
-import { useAuthStore, useProfileStore } from '../../../store';
+import { useAuthStore, useProfileStore, useTranslation } from '../../../store';
 import type {
   MilkType,
   RateCalculationMethod,
@@ -36,6 +36,7 @@ export const CreateRateChartModal: React.FC<CreateRateChartModalProps> = ({
   onClose,
   onSuccess,
 }) => {
+  const { t } = useTranslation();
   const [selectedMethod, setSelectedMethod] = useState<RateCalculationMethod>('BASE_DIFFERENTIAL');
   const [serverError, setServerError] = useState<string | null>(null);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
@@ -242,12 +243,12 @@ export const CreateRateChartModal: React.FC<CreateRateChartModalProps> = ({
             </div>
             <div>
               <h3 className="font-extrabold text-lg tracking-tight">
-                {validationResult ? 'Review & Confirm Excel Import' : 'Create New Rate Chart'}
+                {validationResult ? 'Review & Confirm Excel Import' : t('rateChart', 'createTitle')}
               </h3>
               <p className="text-xs text-blue-200">
                 {validationResult
                   ? 'Verify the rate matrix below before saving it to your draft chart'
-                  : 'Set milk type, calculation method, and effective dates'}
+                  : t('rateChart', 'createSubtitle')}
               </p>
             </div>
           </div>
@@ -373,11 +374,11 @@ export const CreateRateChartModal: React.FC<CreateRateChartModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="sm:col-span-2">
                 <label className="block text-sm font-bold text-gray-800 mb-1.5">
-                  Chart Name <span className="text-red-500">*</span>
+                  {t('rateChart', 'chartNameLabel')} <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Standard Cow Spring 2026"
+                  placeholder={t('rateChart', 'chartNamePlaceholder')}
                   {...register('name')}
                   disabled={!!draftChart}
                   className="w-full light-input rounded-xl text-sm py-2.5 px-3.5 disabled:bg-gray-100"
@@ -389,15 +390,15 @@ export const CreateRateChartModal: React.FC<CreateRateChartModalProps> = ({
 
               <div>
                 <label className="block text-sm font-bold text-gray-800 mb-1.5">
-                  Milk Type <span className="text-red-500">*</span>
+                  {t('rateChart', 'milkType')} <span className="text-red-500">*</span>
                 </label>
                 <select
                   {...register('milkType')}
                   disabled={!!draftChart}
                   className="w-full light-input rounded-xl text-sm font-semibold py-2.5 px-3.5 bg-white disabled:bg-gray-100"
                 >
-                  <option value="COW">COW</option>
-                  <option value="BUFFALO">BUFFALO</option>
+                  <option value="COW">{t('rateChart', 'cowMilk')}</option>
+                  <option value="BUFFALO">{t('rateChart', 'buffaloMilk')}</option>
                 </select>
               </div>
             </div>
@@ -405,7 +406,7 @@ export const CreateRateChartModal: React.FC<CreateRateChartModalProps> = ({
             {/* Method Selection Cards */}
             <div>
               <label className="block text-sm font-bold text-gray-800 mb-2">
-                Calculation Method <span className="text-red-500">*</span>
+                {t('rateChart', 'calculationMethod')} <span className="text-red-500">*</span>
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div
@@ -420,9 +421,9 @@ export const CreateRateChartModal: React.FC<CreateRateChartModalProps> = ({
                 >
                   <Calculator className="w-5 h-5 shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-bold text-sm block">Base + Differential</span>
+                    <span className="font-bold text-sm block">{t('rateChart', 'baseDifferential')}</span>
                     <span className="text-xs text-gray-600 block mt-1 leading-relaxed">
-                      Calculated dynamically from Base FAT/SNF standards and step increments.
+                      {t('rateChart', 'baseDifferentialDesc')}
                     </span>
                   </div>
                 </div>
@@ -439,9 +440,9 @@ export const CreateRateChartModal: React.FC<CreateRateChartModalProps> = ({
                 >
                   <FileSpreadsheet className="w-5 h-5 shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-bold text-sm block">FAT/SNF Table Matrix</span>
+                    <span className="font-bold text-sm block">{t('rateChart', 'fatSnfTableExcel')}</span>
                     <span className="text-xs text-gray-600 block mt-1 leading-relaxed">
-                      Download Excel template, fill FAT × SNF rates, and upload spreadsheet.
+                      {t('rateChart', 'fatSnfTableDesc')}
                     </span>
                   </div>
                 </div>
@@ -452,7 +453,7 @@ export const CreateRateChartModal: React.FC<CreateRateChartModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-bold text-gray-800 mb-1.5">
-                  Effective From <span className="text-red-500">*</span>
+                  {t('rateChart', 'effectiveFrom')} <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="date"
@@ -467,7 +468,7 @@ export const CreateRateChartModal: React.FC<CreateRateChartModalProps> = ({
 
               <div>
                 <label className="block text-sm font-bold text-gray-800 mb-1.5">
-                  Effective To <span className="text-gray-500 font-normal text-xs">(Optional / Open-ended)</span>
+                  {t('rateChart', 'effectiveTo')}
                 </label>
                 <input
                   type="date"
@@ -508,7 +509,7 @@ export const CreateRateChartModal: React.FC<CreateRateChartModalProps> = ({
                     ) : (
                       <Download className="w-4 h-4" />
                     )}
-                    <span>Download Template</span>
+                    <span>{t('rateChart', 'downloadTemplate')}</span>
                   </button>
                 </div>
 
@@ -520,7 +521,7 @@ export const CreateRateChartModal: React.FC<CreateRateChartModalProps> = ({
                     Accepts .xlsx, .xls, or .csv matrix grids
                   </p>
                   <label className="px-5 py-2 bg-[#0052cc] hover:bg-[#0747a6] text-white text-sm font-bold rounded-xl cursor-pointer transition shadow-xs">
-                    Choose Excel File
+                    {t('rateChart', 'chooseExcelFile')}
                     <input
                       type="file"
                       accept=".xlsx,.xls,.csv"
@@ -547,7 +548,7 @@ export const CreateRateChartModal: React.FC<CreateRateChartModalProps> = ({
                 onClick={handleClose}
                 className="px-5 py-2.5 text-sm font-bold text-gray-700 hover:bg-gray-100 rounded-xl transition cursor-pointer"
               >
-                Cancel
+                {t('common', 'cancel')}
               </button>
               <button
                 type="submit"
@@ -559,14 +560,14 @@ export const CreateRateChartModal: React.FC<CreateRateChartModalProps> = ({
                     <Loader2 className="w-4 h-4 animate-spin" />
                     <span>
                       {validateExcelMatrix.isPending
-                        ? 'Parsing & Validating...'
-                        : 'Saving Draft...'}
+                        ? t('rateChart', 'parsingValidating')
+                        : t('rateChart', 'savingDraft')}
                     </span>
                   </>
                 ) : selectedMethod === 'RATE_TABLE' && selectedFile ? (
-                  'Upload & Validate Excel'
+                  t('rateChart', 'uploadAndValidateExcel')
                 ) : (
-                  'Create Draft Chart'
+                  t('rateChart', 'createDraftChart')
                 )}
               </button>
             </div>

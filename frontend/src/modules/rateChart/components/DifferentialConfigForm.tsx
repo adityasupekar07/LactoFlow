@@ -1,5 +1,6 @@
 import React from 'react';
 import type { UseFormRegister, FieldErrors } from 'react-hook-form';
+import { useTranslation } from '../../../store';
 
 interface DifferentialConfigFormProps {
   register: UseFormRegister<any>;
@@ -12,16 +13,18 @@ export const DifferentialConfigForm: React.FC<DifferentialConfigFormProps> = ({
   errors,
   isFatOnly = false,
 }) => {
+  const { t } = useTranslation();
+
   return (
     <div className="bg-blue-50/50 border border-blue-200/80 rounded-2xl p-5 space-y-4">
       <div className="border-b border-blue-200/60 pb-2.5">
         <h4 className="text-sm font-extrabold text-[#091e42] uppercase tracking-wider">
-          Base Differential Configuration
+          {t('rateChart', 'differentialConfigTitle')}
         </h4>
         <p className="text-xs text-gray-600 mt-1">
           {isFatOnly
-            ? 'Rate increases/decreases dynamically from the Base Standard for each 0.1 FAT step.'
-            : 'Rate increases/decreases dynamically from the Base Standard for each 0.1 FAT/SNF step.'}
+            ? t('rateChart', 'differentialConfigFatOnlyDesc')
+            : t('rateChart', 'differentialConfigDesc')}
         </p>
       </div>
 
@@ -29,7 +32,7 @@ export const DifferentialConfigForm: React.FC<DifferentialConfigFormProps> = ({
       <div className={`grid grid-cols-1 ${isFatOnly ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-4`}>
         <div>
           <label className="block text-sm font-semibold text-gray-800">
-            Base FAT (%) <span className="text-red-500">*</span>
+            {t('rateChart', 'baseFatLabel')} <span className="text-red-500">*</span>
           </label>
           <input
             type="number"
@@ -46,7 +49,7 @@ export const DifferentialConfigForm: React.FC<DifferentialConfigFormProps> = ({
         {!isFatOnly && (
           <div>
             <label className="block text-sm font-semibold text-gray-800">
-              Base SNF (%) <span className="text-red-500">*</span>
+              {t('rateChart', 'baseSnfLabel')} <span className="text-red-500">*</span>
             </label>
             <input
               type="number"
@@ -63,7 +66,7 @@ export const DifferentialConfigForm: React.FC<DifferentialConfigFormProps> = ({
 
         <div>
           <label className="block text-sm font-semibold text-gray-800">
-            Base Rate (₹/L) <span className="text-red-500">*</span>
+            {t('rateChart', 'baseRateLabel')} <span className="text-red-500">*</span>
           </label>
           <input
             type="number"
@@ -82,7 +85,7 @@ export const DifferentialConfigForm: React.FC<DifferentialConfigFormProps> = ({
       <div className={`grid grid-cols-1 ${isFatOnly ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-4`}>
         <div>
           <label className="block text-sm font-semibold text-gray-800">
-            FAT Diff (₹ / 0.1 FAT) <span className="text-red-500">*</span>
+            {t('rateChart', 'fatDiffLabel')} <span className="text-red-500">*</span>
           </label>
           <input
             type="number"
@@ -99,7 +102,7 @@ export const DifferentialConfigForm: React.FC<DifferentialConfigFormProps> = ({
         {!isFatOnly && (
           <div>
             <label className="block text-sm font-semibold text-gray-800">
-              SNF Diff (₹ / 0.1 SNF) <span className="text-red-500">*</span>
+              {t('rateChart', 'snfDiffLabel')} <span className="text-red-500">*</span>
             </label>
             <input
               type="number"
@@ -116,7 +119,7 @@ export const DifferentialConfigForm: React.FC<DifferentialConfigFormProps> = ({
 
         <div>
           <label className="block text-sm font-semibold text-gray-800">
-            Unit Step
+            {t('rateChart', 'unitStep')}
           </label>
           <input
             type="number"
@@ -132,11 +135,11 @@ export const DifferentialConfigForm: React.FC<DifferentialConfigFormProps> = ({
       {/* Row 3: Minimum & Maximum Boundary Clamps (Optional) */}
       <div className="pt-3 border-t border-blue-200/50">
         <span className="text-xs font-bold text-gray-600 uppercase tracking-wider block mb-2.5">
-          Quality Boundary Limits (Clamps)
+          {t('rateChart', 'qualityBoundaryLimits')}
         </span>
         <div className={`grid grid-cols-2 ${isFatOnly ? 'sm:grid-cols-2' : 'sm:grid-cols-4'} gap-3`}>
           <div>
-            <label className="block text-xs font-semibold text-gray-700">Min FAT (%)</label>
+            <label className="block text-xs font-semibold text-gray-700">{t('rateChart', 'minFat')}</label>
             <input
               type="number"
               step="0.1"
@@ -146,7 +149,7 @@ export const DifferentialConfigForm: React.FC<DifferentialConfigFormProps> = ({
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-700">Max FAT (%)</label>
+            <label className="block text-xs font-semibold text-gray-700">{t('rateChart', 'maxFat')}</label>
             <input
               type="number"
               step="0.1"
@@ -158,7 +161,7 @@ export const DifferentialConfigForm: React.FC<DifferentialConfigFormProps> = ({
           {!isFatOnly && (
             <>
               <div>
-                <label className="block text-xs font-semibold text-gray-700">Min SNF (%)</label>
+                <label className="block text-xs font-semibold text-gray-700">{t('rateChart', 'minSnf')}</label>
                 <input
                   type="number"
                   step="0.1"
@@ -168,7 +171,7 @@ export const DifferentialConfigForm: React.FC<DifferentialConfigFormProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-700">Max SNF (%)</label>
+                <label className="block text-xs font-semibold text-gray-700">{t('rateChart', 'maxSnf')}</label>
                 <input
                   type="number"
                   step="0.1"
