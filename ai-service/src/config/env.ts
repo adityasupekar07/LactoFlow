@@ -16,7 +16,7 @@ const envSchema = z.object({
   DAIRY_BACKEND_BASE_URL: z.string().url().default("http://localhost:5000"),
 
   LLM_PROVIDER: z.enum(["gemini"]).default("gemini"),
-  LLM_MODEL: z.string().min(1).default("gemini-2.5-flash"),
+  LLM_MODEL: z.string().min(1).default("gemini-3.5-flash-lite"),
   GEMINI_API_KEY: z.string().optional(),
   GOOGLE_GENERATIVE_AI_API_KEY: z.string().optional(),
 

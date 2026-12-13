@@ -12,7 +12,7 @@ process.env.DATABASE_URL = "postgresql://postgres:postgres@localhost:5432/smart_
 process.env.APP_SECURITY_API_KEY = "test-api-key-at-least-16-chars";
 process.env.AI_INTERNAL_TOKEN_SECRET = "test-internal-hmac-secret-at-least-32-chars-long";
 process.env.LLM_PROVIDER = "gemini";
-process.env.LLM_MODEL = "gemini-2.5-flash";
+process.env.LLM_MODEL = "gemini-3.5-flash-lite";
 process.env.GEMINI_API_KEY = "";
 process.env.GROQ_API_KEY = "";
 resetEnvCacheForTest();
@@ -20,7 +20,7 @@ resetEnvCacheForTest();
 // 1. Env config validation
 const env = getEnv();
 assert.equal(env.LLM_PROVIDER, "gemini");
-assert.equal(env.LLM_MODEL, "gemini-2.5-flash");
+assert.equal(env.LLM_MODEL, "gemini-3.5-flash-lite");
 
 // 2. Internal HS256 JWT matches backend/src/modules/ai/ai-auth.middleware.ts
 const token = signInternalServiceToken({
@@ -77,7 +77,7 @@ process.env.GEMINI_API_KEY = "dummy-test-key-for-factory-instantiation";
 resetEnvCacheForTest();
 const llm = getLlmProvider();
 assert.equal(llm.providerName, "gemini");
-assert.equal(llm.modelName, "gemini-2.5-flash");
+assert.equal(llm.modelName, "gemini-3.5-flash-lite");
 
 assert.throws(() => getSttProvider(), (err: any) => err?.statusCode === 503 && err?.code === "STT_NOT_CONFIGURED");
 assert.equal(getTtsProvider().providerName, "edge");

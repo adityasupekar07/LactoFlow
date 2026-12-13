@@ -90,7 +90,7 @@ services:
       AI_INTERNAL_TOKEN_SECRET: ${AI_INTERNAL_TOKEN_SECRET:?AI_INTERNAL_TOKEN_SECRET is required}
       APP_SECURITY_API_KEY: ${APP_SECURITY_API_KEY:?APP_SECURITY_API_KEY is required}
       LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
-      LLM_MODEL: ${LLM_MODEL:-gemini-2.5-flash}
+      LLM_MODEL: ${LLM_MODEL:-gemini-3.5-flash-lite}
       GEMINI_API_KEY: ${GEMINI_API_KEY:?GEMINI_API_KEY is required}
       STT_PROVIDER: ${STT_PROVIDER:-groq}
       STT_MODEL: ${STT_MODEL:-whisper-large-v3-turbo}
