@@ -44,6 +44,8 @@ router.post("/chat", async (req, res, next) => {
       message: parsed.data.message,
       conversationId: parsed.data.conversationId,
       language: parsed.data.language,
+      voiceOutputMode: parsed.data.voiceOutputMode,
+      voice: parsed.data.voice,
     });
 
     res.status(200).json(result);
@@ -82,6 +84,8 @@ router.post("/chat/stream", async (req, res, next) => {
       message: parsed.data.message,
       conversationId: parsed.data.conversationId,
       language: parsed.data.language,
+      voiceOutputMode: parsed.data.voiceOutputMode,
+      voice: parsed.data.voice,
       abortSignal: abortController.signal,
       writeEvent: (event) => {
         if (!res.writableEnded) {

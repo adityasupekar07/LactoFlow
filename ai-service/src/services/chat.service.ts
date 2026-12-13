@@ -1,15 +1,47 @@
 import { getEnv } from "../config/env.js";
+import { logger } from "../config/logger.js";
 import { prisma } from "../config/prisma.js";
 import type { GatewayIdentity } from "../middleware/gatewayAuth.js";
 import { getLlmProvider } from "../providers/factory.js";
 import { createDairyTools, createToolTracker } from "../tools/dairyTools.js";
 import { ApiError } from "../utils/ApiError.js";
+import { generateSpeechForTenant } from "./speech.service.js";
 
 export interface SyncChatInput {
   identity: GatewayIdentity;
   message: string;
   conversationId?: string | null;
   language?: "auto" | "en" | "hi" | "mr";
+  voiceOutputMode?: "TEXT_ONLY" | "VOICE_ONLY" | "TEXT_AND_VOICE";
+  voice?: string;
+}
+
+export async function tryGenerateSpeech(
+  identity: GatewayIdentity,
+  text: string,
+  options: {
+    voiceOutputMode?: "TEXT_ONLY" | "VOICE_ONLY" | "TEXT_AND_VOICE";
+    language?: "auto" | "en" | "hi" | "mr";
+    voice?: string;
+  }
+) {
+  if (!options.voiceOutputMode || options.voiceOutputMode === "TEXT_ONLY" || !text.trim()) {
+    return null;
+  }
+  const ttsLang = options.language && options.language !== "auto" ? options.language : "en";
+  try {
+    return await generateSpeechForTenant(identity, {
+      text: text.slice(0, 4000),
+      language: ttsLang,
+      voice: options.voice,
+    });
+  } catch (err: any) {
+    logger.warn("Best-effort TTS for chat response skipped/failed", {
+      requestId: identity.requestId,
+      error: err?.message,
+    });
+    return null;
+  }
 }
 
 export function buildDairySystemPrompt(language?: "auto" | "en" | "hi" | "mr"): string {
@@ -129,14 +161,20 @@ export async function runSyncChat(input: SyncChatInput) {
     data: { updatedAt: new Date(), expiresAt },
   });
 
+  const speech = await tryGenerateSpeech(input.identity, llmResult.text, {
+    voiceOutputMode: input.voiceOutputMode,
+    language: input.language,
+    voice: input.voice,
+  });
+
   return {
     response: llmResult.text,
     status: isComplete ? "COMPLETED" : "PARTIAL",
     conversationId: activeConversationId,
     type: tracker.responseType,
     data: tracker.data,
-    speech: null,
-    autoPlaySpeech: false,
+    speech,
+    autoPlaySpeech: Boolean(speech && input.voiceOutputMode !== "TEXT_ONLY"),
     metadata,
   };
 }

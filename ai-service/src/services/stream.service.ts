@@ -8,7 +8,7 @@ import {
   createToolTracker,
   type AssistantResponseType,
 } from "../tools/dairyTools.js";
-import { buildDairySystemPrompt, ensureConversation } from "./chat.service.js";
+import { buildDairySystemPrompt, ensureConversation, tryGenerateSpeech } from "./chat.service.js";
 
 export type AssistantStreamEventType =
   | "REQUEST_ACCEPTED"
@@ -30,7 +30,14 @@ export interface AssistantStreamEvent {
   delta?: string | null;
   contentType?: AssistantResponseType | string | null;
   data?: Record<string, any> | null;
-  speech?: null;
+  speech?: {
+    success: boolean;
+    audioUrl?: string | null;
+    audioFormat?: string | null;
+    language?: string | null;
+    voice?: string | null;
+    spokenText?: string | null;
+  } | null;
   metadata?: {
     availableDomains: string[];
     unavailableDomains: string[];
@@ -49,6 +56,8 @@ export interface StreamChatInput {
   message: string;
   conversationId?: string | null;
   language?: "auto" | "en" | "hi" | "mr";
+  voiceOutputMode?: "TEXT_ONLY" | "VOICE_ONLY" | "TEXT_AND_VOICE";
+  voice?: string;
   abortSignal?: AbortSignal;
   writeEvent: (event: AssistantStreamEvent) => void;
 }
@@ -200,6 +209,12 @@ export async function runStreamChat(input: StreamChatInput): Promise<void> {
       totalTokens,
     });
 
+    const speech = await tryGenerateSpeech(identity, fullText, {
+      voiceOutputMode: input.voiceOutputMode,
+      language: input.language,
+      voice: input.voice,
+    });
+
     writeEvent({
       requestId: identity.requestId,
       type: "RESPONSE_COMPLETED",
@@ -208,7 +223,7 @@ export async function runStreamChat(input: StreamChatInput): Promise<void> {
       isComplete,
       contentType: tracker.responseType,
       data: tracker.data,
-      speech: null,
+      speech,
       metadata,
     });
   } catch (err: any) {
