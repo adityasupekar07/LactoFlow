@@ -55,7 +55,7 @@ services:
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost}
       AI_INTERNAL_TOKEN_SECRET: ${AI_INTERNAL_TOKEN_SECRET:?AI_INTERNAL_TOKEN_SECRET is required}
       AI_SERVICE_API_KEY: ${APP_SECURITY_API_KEY:?APP_SECURITY_API_KEY is required}
-      AI_SERVICE_URL: http://spring-ai-service:8080
+      AI_SERVICE_URL: http://ai-service:8080
     depends_on:
       postgresql:
         condition: service_healthy
@@ -75,44 +75,50 @@ services:
           memory: 512M
           cpus: "1.0"
 
-  spring-ai-service:
+  ai-service:
     build:
-      context: ../../Spring Boot Projects/smart-dairy-ai-service
+      context: ./ai-service
       dockerfile: Dockerfile
     restart: unless-stopped
     stop_grace_period: 25s
     environment:
-      SPRING_PROFILES_ACTIVE: prod
+      NODE_ENV: production
       PORT: 8080
-      DB_URL: jdbc:postgresql://postgresql:5432/${POSTGRES_DB:-smart_dairy}?sslmode=disable
-      SPRING_DATASOURCE_USERNAME: ${AI_DB_USERNAME:-smart_dairy_ai_user}
-      SPRING_DATASOURCE_PASSWORD: ${AI_DB_PASSWORD:?AI_DB_PASSWORD is required}
-      AI_DB_SCHEMA: ai_assistant
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgresql:5432/${POSTGRES_DB:-smart_dairy}?schema=ai_assistant
+      REDIS_URL: redis://redis:6379
       DAIRY_BACKEND_BASE_URL: http://node-backend:5000
       AI_INTERNAL_TOKEN_SECRET: ${AI_INTERNAL_TOKEN_SECRET:?AI_INTERNAL_TOKEN_SECRET is required}
       APP_SECURITY_API_KEY: ${APP_SECURITY_API_KEY:?APP_SECURITY_API_KEY is required}
-      AI_API_KEY: ${AI_API_KEY:?AI_API_KEY is required}
-      AI_BASE_URL: ${AI_BASE_URL:-https://openrouter.ai/api}
-      AI_MODEL: ${AI_MODEL:-openrouter/free}
-      STT_API_KEY: ${STT_API_KEY:-}
-      TTS_API_KEY: ${TTS_API_KEY:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      LLM_MODEL: ${LLM_MODEL:-gemini-2.5-flash}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?GEMINI_API_KEY is required}
+      STT_PROVIDER: ${STT_PROVIDER:-groq}
+      STT_MODEL: ${STT_MODEL:-whisper-large-v3-turbo}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      TTS_PROVIDER: ${TTS_PROVIDER:-google}
+      TTS_VOICE_EN: ${TTS_VOICE_EN:-en-IN-Standard-A}
+      TTS_VOICE_HI: ${TTS_VOICE_HI:-hi-IN-Standard-A}
+      TTS_VOICE_MR: ${TTS_VOICE_MR:-mr-IN-Standard-A}
+      GOOGLE_TTS_API_KEY: ${GOOGLE_TTS_API_KEY:-}
     depends_on:
       postgresql:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       node-backend:
         condition: service_healthy
     networks:
       - smart_dairy_internal
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health/readiness"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health/ready"]
       interval: 20s
       timeout: 5s
-      start_period: 45s
+      start_period: 20s
       retries: 3
     deploy:
       resources:
         limits:
-          memory: 768M
+          memory: 512M
           cpus: "1.0"
 
   frontend:

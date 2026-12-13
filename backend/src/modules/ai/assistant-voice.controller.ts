@@ -79,7 +79,7 @@ export const assistantVoiceController = {
         signal: controller.signal,
       });
     } catch (err: any) {
-      logger.error("Failed to reach Spring Boot AI chat endpoint", {
+      logger.error("Failed to reach AI chat endpoint", {
         adminId: identity.adminId,
         requestId: identity.requestId,
         error: err?.name === "AbortError" ? "TIMEOUT" : "UPSTREAM_UNREACHABLE",
@@ -142,7 +142,7 @@ export const assistantVoiceController = {
       });
     } catch (err: any) {
       clearTimeout(timeout);
-      logger.error("Failed to open Spring Boot AI SSE stream", {
+      logger.error("Failed to open AI SSE stream", {
         adminId: identity.adminId,
         requestId: identity.requestId,
         error: err?.name === "AbortError" ? "TIMEOUT" : "UPSTREAM_UNREACHABLE",
@@ -309,7 +309,7 @@ export const assistantVoiceController = {
         signal: controller.signal,
       });
     } catch (err: any) {
-      logger.error("Failed to reach Spring Boot AI voice endpoint", {
+      logger.error("Failed to reach AI voice endpoint", {
         adminId,
         error: err?.name === "AbortError" ? "TIMEOUT" : err?.message,
       });
@@ -388,7 +388,7 @@ export const assistantVoiceController = {
         signal: controller.signal,
       });
     } catch (err: any) {
-      logger.error("Failed to reach Spring Boot AI speech endpoint", {
+      logger.error("Failed to reach AI speech endpoint", {
         adminId,
         error: err?.name === "AbortError" ? "TIMEOUT" : err?.message,
       });
