@@ -17,6 +17,7 @@ import {
 } from "../../utils/generateToken.js";
 import { cache } from "../../services/cache.service.js";
 import { cacheKeys } from "../../utils/cacheKeys.js";
+import { provisionTrialForDairy } from "../subscription/subscription.service.js";
 
 /**
  * =====================================================
@@ -220,6 +221,8 @@ export const register =
                 },
             });
 
+        await provisionTrialForDairy(adminUser.id);
+
         /**
          * GENERATE DUAL TOKENS (Short-lived Access Token + Rotated Refresh Token)
          */
@@ -312,12 +315,12 @@ export const login =
             );
         }
 
-        if (adminUser.accountStatus === "SUSPENDED" || adminUser.accountStatus === "EXPIRED") {
+        if (adminUser.accountStatus === "SUSPENDED") {
             throw new ApiError(
                 403,
-                adminUser.statusReason || `Dairy account is ${adminUser.accountStatus.toLowerCase()}. Please contact support.`,
+                adminUser.statusReason || "Dairy account is suspended. Please contact support.",
                 {
-                    code: adminUser.accountStatus === "SUSPENDED" ? "ACCOUNT_SUSPENDED" : "ACCOUNT_EXPIRED",
+                    code: "ACCOUNT_SUSPENDED",
                 }
             );
         }

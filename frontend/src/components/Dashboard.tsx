@@ -18,6 +18,8 @@ import { Decimal } from 'decimal.js';
 import { RateChartModule } from '../modules/rateChart/RateChartModule';
 import { BillingSettlementScreen } from '../modules/billing/screens/BillingSettlementScreen';
 import { AssistantScreen } from '../modules/assistant/screens/AssistantScreen';
+import { SubscriptionPanel, type DairySubscriptionStatus } from '../modules/subscription/SubscriptionPanel';
+import { request } from '../utils/api';
 import { useLiveRateCalculator } from '../modules/rateChart/hooks/useLiveRateCalculator';
 import { CalculationSnapshotModal } from './CalculationSnapshotModal';
 import LanguageSelector from './LanguageSelector';
@@ -58,6 +60,7 @@ import {
   Lock,
   Package,
   Sparkles,
+  CreditCard,
 } from 'lucide-react';
 
 const formatAutoDecimal = (raw: string, prev: string): string => {
@@ -147,11 +150,22 @@ export default function Dashboard() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // Internal routing in Dashboard
-  const [dbTab, setDbTab] = useState<'overview' | 'milk' | 'rates' | 'farmers' | 'feed' | 'billing' | 'advances' | 'assistant' | 'settings'>('overview');
+  const [dbTab, setDbTab] = useState<'overview' | 'milk' | 'rates' | 'farmers' | 'feed' | 'billing' | 'advances' | 'assistant' | 'subscription' | 'settings'>('overview');
+  const [subscriptionStatus, setSubscriptionStatus] = useState<DairySubscriptionStatus | null>(null);
+
+  const fetchSubscriptionStatus = async () => {
+    try {
+      const data = await request<DairySubscriptionStatus>('/subscription/status');
+      setSubscriptionStatus(data);
+    } catch {
+      // ignore initial fetch failure
+    }
+  };
 
   // Initial core bootstrap
   useEffect(() => {
     if (user) {
+      fetchSubscriptionStatus();
       fetchDashboard();
       fetchFarmers();
       fetchProfile();
@@ -702,6 +716,7 @@ export default function Dashboard() {
     { id: 'advances', label: t('dashboard', 'navAdvances'), icon: HandCoins },
     { id: 'billing', label: t('dashboard', 'navBilling'), icon: Coins },
     { id: 'assistant', label: t('settings', 'navAssistant'), icon: Sparkles },
+    { id: 'subscription', label: 'Subscription & Plans', icon: CreditCard },
     { id: 'settings', label: t('dashboard', 'navSettings'), icon: Settings },
   ];
 
@@ -1294,6 +1309,7 @@ export default function Dashboard() {
                 {dbTab === 'advances' && t('dashboard', 'navAdvances')}
                 {dbTab === 'billing' && t('dashboard', 'navBilling')}
                 {dbTab === 'assistant' && t('settings', 'navAssistant')}
+                {dbTab === 'subscription' && 'Subscription & Plans'}
                 {dbTab === 'settings' && t('dashboard', 'navSettings')}
               </h2>
               <p className="text-xs text-gray-500 mt-0.5">
@@ -1314,6 +1330,36 @@ export default function Dashboard() {
 
         {/* DEDICATED SCROLLABLE CONTENT CONTAINER */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+
+        {subscriptionStatus?.isTrial && !subscriptionStatus.isExpired && (
+          <div className="mb-5 px-4 py-3 rounded-xl bg-blue-50 border border-blue-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="text-[#0747a6] font-semibold">
+              Free Trial Active ({subscriptionStatus.plan?.name || 'Trial'}):{' '}
+              <strong>{subscriptionStatus.daysRemaining} days remaining</strong>. Subscribe anytime before expiry to avoid interruption.
+            </div>
+            <button
+              type="button"
+              onClick={() => setDbTab('subscription')}
+              className="px-3 py-1.5 rounded-lg bg-[#0052cc] hover:bg-[#0747a6] text-white font-bold cursor-pointer"
+            >
+              Upgrade Plan
+            </button>
+          </div>
+        )}
+
+        {subscriptionStatus?.isExpired ? (
+          <SubscriptionPanel
+            isPaywall
+            onActivated={() => {
+              void fetchSubscriptionStatus();
+              fetchDashboard();
+              fetchFarmers();
+              fetchProfile();
+              fetchCollections();
+            }}
+          />
+        ) : (
+          <>
 
         {fetchError && (
           <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3 text-red-700">
@@ -3410,6 +3456,16 @@ export default function Dashboard() {
             AI ASSISTANT PANEL
         ══════════════════════════════════════════════════════════════ */}
         {dbTab === 'assistant' && <AssistantScreen />}
+        {dbTab === 'subscription' && (
+          <SubscriptionPanel
+            onActivated={() => {
+              void fetchSubscriptionStatus();
+              fetchDashboard();
+            }}
+          />
+        )}
+        </>
+        )}
 
         </div>
 

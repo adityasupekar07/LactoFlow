@@ -77,6 +77,7 @@ export interface RegisteredDairy {
   paymentPeriod: string;
   accountStatus: DairyAccountStatus;
   statusReason?: string | null;
+  daysRemaining?: number;
   createdAt: string;
   _count?: {
     customers: number;
@@ -100,6 +101,9 @@ export interface SubscriptionPaymentRecord {
   currency: string;
   paymentMethod: string;
   referenceNo?: string | null;
+  razorpayOrderId?: string | null;
+  razorpayPaymentId?: string | null;
+  verifiedAt?: string | null;
   status: SubscriptionPaymentStatus;
   paidAt: string;
   notes?: string | null;

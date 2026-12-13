@@ -138,13 +138,22 @@ export function PaymentsPage() {
                         {p.subscription?.plan?.name || 'Manual Entry'}
                       </div>
                     </td>
-                    <td className="py-3 px-4 font-mono text-gray-600">{p.referenceNo || '—'}</td>
+                    <td className="py-3 px-4 font-mono text-gray-600">
+                      {p.razorpayPaymentId || p.referenceNo || '—'}
+                    </td>
                     <td className="py-3 px-4 text-right font-mono font-bold text-[#091e42]">
                       ₹{Number(p.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </td>
                     <td className="py-3 px-4">
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                          p.status === 'PAID'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-amber-100 text-amber-800'
+                        }`}
+                      >
                         {p.status}
+                        {p.verifiedAt ? ' · Verified' : ''}
                       </span>
                     </td>
                   </tr>

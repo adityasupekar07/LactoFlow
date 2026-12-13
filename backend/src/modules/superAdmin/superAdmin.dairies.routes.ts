@@ -12,6 +12,7 @@ import ApiError from "../../utils/ApiError.js";
 import ApiResponse from "../../utils/ApiResponse.js";
 import asyncHandler from "../../utils/asyncHandler.js";
 import { cacheKeys } from "../../utils/cacheKeys.js";
+import { calculateDaysRemaining } from "../subscription/subscription.service.js";
 import {
   requireSuperAdminRoles,
   superAdminAuthMiddleware,
@@ -102,9 +103,14 @@ router.get(
       }),
     ]);
 
+    const dairiesWithRemaining = dairies.map((d) => ({
+      ...d,
+      daysRemaining: calculateDaysRemaining(d.subscriptions?.[0]?.endDate),
+    }));
+
     res.status(200).json(
       new ApiResponse(200, "Dairies fetched", {
-        dairies,
+        dairies: dairiesWithRemaining,
         pagination: {
           total,
           page,

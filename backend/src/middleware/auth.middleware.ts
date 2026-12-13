@@ -11,6 +11,7 @@ import { cacheKeys } from "../utils/cacheKeys.js";
 import ApiError from "../utils/ApiError.js";
 
 import asyncHandler from "../utils/asyncHandler.js";
+import { getEffectiveSubscription } from "../modules/subscription/subscription.service.js";
 
 
  // JWT PAYLOAD TYPE 
@@ -127,14 +128,32 @@ const authMiddleware = asyncHandler(
       await cache.set(sessionKey, admin, 300);
     }
 
-    if (admin.accountStatus === "SUSPENDED" || admin.accountStatus === "EXPIRED") {
+    if (admin.accountStatus === "SUSPENDED") {
       throw new ApiError(
         403,
-        admin.statusReason || `Dairy account is ${admin.accountStatus.toLowerCase()}. Please contact support.`,
+        admin.statusReason || "Dairy account is suspended. Please contact support.",
         {
-          code: admin.accountStatus === "SUSPENDED" ? "ACCOUNT_SUSPENDED" : "ACCOUNT_EXPIRED",
+          code: "ACCOUNT_SUSPENDED",
         }
       );
+    }
+
+    const isSubscriptionExempt =
+      req.originalUrl.startsWith("/api/v1/auth") ||
+      req.originalUrl.startsWith("/api/v1/subscription");
+
+    if (!isSubscriptionExempt) {
+      const subStatus = await getEffectiveSubscription(admin.id);
+      if (subStatus.isExpired) {
+        throw new ApiError(
+          403,
+          subStatus.statusReason ||
+            "Your free trial or subscription plan has expired. Please complete payment to continue.",
+          {
+            code: "SUBSCRIPTION_EXPIRED",
+          }
+        );
+      }
     }
 
     /**

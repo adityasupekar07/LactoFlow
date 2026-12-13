@@ -295,7 +295,20 @@ export function DairiesPage() {
                       <td className="py-3 px-4">
                         {latestSub ? (
                           <div>
-                            <div className="font-semibold text-[#091e42]">{latestSub.plan.name}</div>
+                            <div className="font-semibold text-[#091e42] flex items-center gap-1.5">
+                              <span>{latestSub.plan.name}</span>
+                              {typeof d.daysRemaining === 'number' && (
+                                <span
+                                  className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                                    d.daysRemaining > 3
+                                      ? 'bg-blue-50 text-[#0052cc]'
+                                      : 'bg-red-50 text-red-700'
+                                  }`}
+                                >
+                                  {d.daysRemaining}d left
+                                </span>
+                              )}
+                            </div>
                             <div className="text-[11px] text-gray-500">
                               Ends {new Date(latestSub.endDate).toLocaleDateString('en-IN')}
                             </div>

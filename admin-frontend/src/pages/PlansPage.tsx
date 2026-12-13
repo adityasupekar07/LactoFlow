@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Layers, CheckCircle2, X, Loader2 } from 'lucide-react';
+import { Plus, Layers, CheckCircle2, X, Loader2, Clock } from 'lucide-react';
 import { adminApi, unwrapData } from '../api/client';
 import { useSuperAdminAuthStore } from '../store/useSuperAdminAuthStore';
 import type { SubscriptionPlan } from '../types/superAdmin';
@@ -21,6 +21,34 @@ export function PlansPage() {
     aiEnabled: true,
   });
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [trialDaysInput, setTrialDaysInput] = useState('15');
+  const [trialPlanCodeInput, setTrialPlanCodeInput] = useState('PRO');
+  const [trialSavedMsg, setTrialSavedMsg] = useState<string | null>(null);
+
+  const { data: settingsData } = useQuery({
+    queryKey: ['super-admin', 'settings'],
+    queryFn: async () => {
+      const res = await adminApi.get('/settings');
+      return unwrapData<{ settings: { defaultTrialDays: number; defaultTrialPlanCode: string } }>(res);
+    },
+  });
+
+  useEffect(() => {
+    if (settingsData?.settings) {
+      setTrialDaysInput(String(settingsData.settings.defaultTrialDays));
+      setTrialPlanCodeInput(settingsData.settings.defaultTrialPlanCode);
+    }
+  }, [settingsData]);
+
+  const updateTrialSettings = useMutation({
+    mutationFn: (payload: { defaultTrialDays: number; defaultTrialPlanCode: string }) =>
+      adminApi.patch('/settings', payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['super-admin', 'settings'] });
+      setTrialSavedMsg('Free trial configuration saved.');
+      setTimeout(() => setTrialSavedMsg(null), 3000);
+    },
+  });
 
   const { data, isLoading } = useQuery({
     queryKey: ['super-admin', 'plans'],
@@ -78,6 +106,65 @@ export function PlansPage() {
 
   return (
     <div className="space-y-5">
+      {/* Free Trial Configuration Card */}
+      <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#0052cc] flex items-center justify-center shrink-0">
+            <Clock className="w-5 h-5" />
+          </div>
+          <div>
+            <h3 className="text-sm font-extrabold text-[#091e42]">New Dairy Free Trial Policy</h3>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Newly registered dairies automatically receive this free trial before Razorpay payment is required.
+            </p>
+            {trialSavedMsg && (
+              <p className="text-xs font-bold text-emerald-700 mt-1">{trialSavedMsg}</p>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 text-xs">
+          <label className="font-bold text-gray-600">Trial Days:</label>
+          <input
+            type="number"
+            min={1}
+            max={365}
+            disabled={!isSuperAdmin}
+            value={trialDaysInput}
+            onChange={(e) => setTrialDaysInput(e.target.value)}
+            className="w-20 px-2.5 py-1.5 border rounded-xl font-bold text-[#091e42] disabled:bg-gray-100"
+          />
+          <label className="font-bold text-gray-600 ml-1">Trial Plan:</label>
+          <select
+            disabled={!isSuperAdmin}
+            value={trialPlanCodeInput}
+            onChange={(e) => setTrialPlanCodeInput(e.target.value)}
+            className="px-2.5 py-1.5 border rounded-xl bg-white font-bold text-[#091e42] disabled:bg-gray-100"
+          >
+            {(data?.plans || []).map((p) => (
+              <option key={p.id} value={p.code}>
+                {p.name} ({p.code})
+              </option>
+            ))}
+          </select>
+          {isSuperAdmin && (
+            <button
+              type="button"
+              disabled={updateTrialSettings.isPending}
+              onClick={() =>
+                void updateTrialSettings.mutateAsync({
+                  defaultTrialDays: Number(trialDaysInput) || 15,
+                  defaultTrialPlanCode: trialPlanCodeInput,
+                })
+              }
+              className="px-3.5 py-1.5 rounded-xl bg-[#0052cc] hover:bg-[#0747a6] text-white font-bold cursor-pointer"
+            >
+              Save Trial Policy
+            </button>
+          )}
+        </div>
+      </div>
+
       <div className="flex items-center justify-between">
         <p className="text-xs text-gray-500 font-medium">
           Manage SaaS subscription tiers for registered dairy centers.
