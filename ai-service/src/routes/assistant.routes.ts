@@ -67,8 +67,8 @@ router.post("/chat/stream", async (req, res, next) => {
     }
 
     const abortController = new AbortController();
-    req.on("close", () => {
-      if (!res.writableEnded) {
+    res.on("close", () => {
+      if (!res.writableFinished) {
         abortController.abort();
       }
     });
