@@ -12,6 +12,7 @@ import billingRoutes from "../modules/billing/routes/billing.routes.js";
 import rateChartRoutes from "../modules/rateChart/chart.routes.js";
 import subscriptionRoutes from "../modules/subscription/subscription.routes.js";
 import superAdminRoutes from "../modules/superAdmin/superAdmin.routes.js";
+import farmerPortalRoutes from "../modules/farmerPortal/farmerPortal.routes.js";
 
 const router = Router();
 
@@ -80,6 +81,11 @@ router.use(
 router.use(
     "/subscription",
     subscriptionRoutes
+);
+
+router.use(
+    "/farmer-portal",
+    farmerPortalRoutes
 );
 
 export default router;
