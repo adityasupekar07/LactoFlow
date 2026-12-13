@@ -156,8 +156,16 @@ router.post("/speech", async (req, res, next) => {
       );
     }
 
-    const language = parsed.data.language === "auto" ? "en" : parsed.data.language;
+    const rawLang = parsed.data.language;
     const spokenText = formatTextForSpeech(parsed.data.text) || parsed.data.text;
+    const language: "en" | "hi" | "mr" =
+      rawLang !== "auto"
+        ? rawLang
+        : /[\u0900-\u097F]/.test(spokenText)
+          ? /(आहे|किती|आजचे|शेतकरी|यांचे|संकलन|बाकी)/.test(spokenText)
+            ? "mr"
+            : "hi"
+          : "en";
     const result = await generateSpeechForTenant(identity, {
       text: spokenText,
       language,

@@ -11,12 +11,29 @@ export interface ProcessVoiceInput {
   conversationId?: string | null;
 }
 
-function normalizeLanguageCode(raw?: string): "auto" | "en" | "hi" | "mr" {
+function normalizeLanguageCode(
+  raw?: string,
+  requested?: "auto" | "en" | "hi" | "mr",
+  transcript?: string
+): "en" | "hi" | "mr" {
+  if (requested && requested !== "auto") {
+    return requested;
+  }
+
   const value = (raw || "").trim().toLowerCase();
-  if (value === "hi" || value === "hindi") return "hi";
   if (value === "mr" || value === "marathi") return "mr";
+  if (value === "hi" || value === "hindi") return "hi";
   if (value === "en" || value === "english") return "en";
-  return "auto";
+
+  // Fallback: detect Devanagari script and common Marathi markers
+  if (transcript && /[\u0900-\u097F]/.test(transcript)) {
+    if (/(आहे|किती|आजचे|शेतकरी|यांचे|संकलन|बाकी|द्या)/.test(transcript)) {
+      return "mr";
+    }
+    return "hi";
+  }
+
+  return "en";
 }
 
 export async function processVoiceInput(input: ProcessVoiceInput) {
@@ -28,8 +45,11 @@ export async function processVoiceInput(input: ProcessVoiceInput) {
   });
 
   const transcript = sttResult.transcript.trim();
-  const detectedLanguage = normalizeLanguageCode(sttResult.detectedLanguage);
-  const effectiveLang = detectedLanguage === "auto" ? "en" : detectedLanguage;
+  const effectiveLang = normalizeLanguageCode(
+    sttResult.detectedLanguage,
+    input.language,
+    transcript
+  );
 
   if (!transcript) {
     return {
@@ -49,7 +69,7 @@ export async function processVoiceInput(input: ProcessVoiceInput) {
     identity: input.identity,
     message: transcript,
     conversationId: input.conversationId,
-    language: detectedLanguage,
+    language: effectiveLang,
   });
 
   return {

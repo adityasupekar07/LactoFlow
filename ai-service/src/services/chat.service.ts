@@ -54,6 +54,17 @@ export function formatTextForSpeech(rawText: string): string {
   return spoken || sentences[0].slice(0, 280);
 }
 
+function inferSpeechLanguage(
+  requested: "auto" | "en" | "hi" | "mr" | undefined,
+  text: string
+): "en" | "hi" | "mr" {
+  if (requested && requested !== "auto") return requested;
+  if (/[\u0900-\u097F]/.test(text)) {
+    return /(आहे|किती|आजचे|शेतकरी|यांचे|संकलन|बाकी)/.test(text) ? "mr" : "hi";
+  }
+  return "en";
+}
+
 export async function tryGenerateSpeech(
   identity: GatewayIdentity,
   text: string,
@@ -69,7 +80,7 @@ export async function tryGenerateSpeech(
   const spokenText = formatTextForSpeech(text);
   if (!spokenText) return null;
 
-  const ttsLang = options.language && options.language !== "auto" ? options.language : "en";
+  const ttsLang = inferSpeechLanguage(options.language, spokenText);
   try {
     return await generateSpeechForTenant(identity, {
       text: spokenText,

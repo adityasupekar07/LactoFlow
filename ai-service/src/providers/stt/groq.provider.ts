@@ -47,7 +47,7 @@ export class GroqWhisperSttProvider implements SttProvider {
     formData.append("response_format", "verbose_json");
     formData.append(
       "prompt",
-      "Dairy collection center queries in English, Hindi, or Marathi. Milk, fat, SNF, litres, farmer, rate, advance, cattle feed, payment, settlement."
+      "आजचे दूध संकलन किती आहे? आज का दूध संग्रह कितना है? Dairy collection center queries in Marathi, Hindi, or English: milk, fat, SNF, litres, farmer, rate, advance, cattle feed, payment."
     );
 
     if (options?.language && options.language !== "auto") {
