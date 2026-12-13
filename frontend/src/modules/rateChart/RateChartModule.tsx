@@ -323,8 +323,12 @@ export const RateChartModule: React.FC = () => {
           onActivate={handleActivate}
           onDeactivate={handleDeactivate}
           onDelete={handleDelete}
-          onPreview={(chart) => setPreviewTargetChart(chart)}
+          onPreview={(chart) => {
+            setSelectedPreviewChartId(chart.id);
+            setPreviewTargetChart(chart);
+          }}
           onHistory={(chart) => setHistoryTargetChart(chart)}
+          onImportMatrix={(chart) => setImportTargetChart(chart)}
         />
 
         {/* Pagination Bar */}

@@ -10,6 +10,7 @@ import {
   History as HistoryIcon,
   AlertCircle,
   Calendar,
+  Upload,
 } from 'lucide-react';
 import type { RateChart } from '../rateChart.types';
 import { useTranslation } from '../../../store';
@@ -22,6 +23,7 @@ interface RateChartTableProps {
   onDelete: (chart: RateChart) => void;
   onPreview: (chart: RateChart) => void;
   onHistory: (chart: RateChart) => void;
+  onImportMatrix?: (chart: RateChart) => void;
 }
 
 const formatDisplayDate = (dateStr?: string | null) => {
@@ -41,6 +43,7 @@ export const RateChartTable: React.FC<RateChartTableProps> = ({
   onDelete,
   onPreview,
   onHistory,
+  onImportMatrix,
 }) => {
   const { t } = useTranslation();
 
@@ -220,6 +223,18 @@ export const RateChartTable: React.FC<RateChartTableProps> = ({
                       <HistoryIcon className="w-3.5 h-3.5" />
                       <span className="hidden xl:inline">{t('rateChart', 'viewHistory')}</span>
                     </button>
+
+                    {/* Import Excel Matrix (if DRAFT RATE_TABLE) */}
+                    {isDraft && chart.method === 'RATE_TABLE' && onImportMatrix && (
+                      <button
+                        onClick={() => onImportMatrix(chart)}
+                        title={t('rateChart', 'uploadExcelMatrix')}
+                        className="px-2.5 py-1 text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition cursor-pointer inline-flex items-center gap-1"
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>{t('rateChart', 'uploadExcelMatrix')}</span>
+                      </button>
+                    )}
 
                     {/* Activate (if DRAFT) */}
                     {isDraft && (
