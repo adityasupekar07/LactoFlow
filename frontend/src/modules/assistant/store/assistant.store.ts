@@ -472,7 +472,7 @@ export const useAssistantStore = create<AssistantState>((set, get) => {
     }
   },
 
-  deleteConversation: async (id: string) => {
+  deleteConversation: async (id: string): Promise<boolean> => {
     try {
       await assistantApi.deleteConversation(id);
       set((state) => ({
@@ -481,8 +481,10 @@ export const useAssistantStore = create<AssistantState>((set, get) => {
           ? { conversationId: null, messages: [], activeAudioMessageId: null }
           : {}),
       }));
+      return true;
     } catch (err: any) {
       set({ error: err?.message || 'Failed to delete conversation' });
+      return false;
     }
   },
 

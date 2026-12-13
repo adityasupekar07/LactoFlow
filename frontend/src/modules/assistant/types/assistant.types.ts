@@ -168,7 +168,7 @@ export interface AssistantState {
   loadConversation: (id: string) => Promise<void>;
   createConversation: () => Promise<void>;
   renameConversation: (id: string, title: string) => Promise<void>;
-  deleteConversation: (id: string) => Promise<void>;
+  deleteConversation: (id: string) => Promise<boolean>;
   setRecording: (isRecording: boolean) => void;
   setVoiceOutputMode: (mode: VoiceOutputMode) => void;
   setActiveAudioMessageId: (id: string | null) => void;

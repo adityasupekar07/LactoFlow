@@ -34,6 +34,17 @@ export function AssistantScreen() {
 
   const { t } = useTranslation();
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [deleteToast, setDeleteToast] = useState<string | null>(null);
+
+  const handleDeleteConversation = async (id: string) => {
+    const deleted = await deleteConversation(id);
+    if (deleted) {
+      setDeleteToast('Conversation deleted');
+      setTimeout(() => {
+        setDeleteToast((current) => (current === 'Conversation deleted' ? null : current));
+      }, 3000);
+    }
+  };
 
   const historySidebar = (
     <div className="w-64 h-full bg-white border-r border-gray-200 flex flex-col shrink-0">
@@ -85,7 +96,7 @@ export function AssistantScreen() {
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  deleteConversation(conv.id);
+                  void handleDeleteConversation(conv.id);
                 }}
                 className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-red-100 text-gray-400 hover:text-red-600 transition cursor-pointer"
                 title={t('assistant', 'deleteConversation')}
@@ -101,6 +112,19 @@ export function AssistantScreen() {
 
   return (
     <div className="h-[calc(100vh-8rem)] min-h-[520px] rounded-xl border border-gray-200 bg-[#fafbfc] overflow-hidden flex relative shadow-xs">
+      {deleteToast && (
+        <div className="absolute top-3 right-3 z-40 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800 shadow-md">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <span>{deleteToast}</span>
+          <button
+            type="button"
+            onClick={() => setDeleteToast(null)}
+            className="p-0.5 rounded hover:bg-emerald-100 text-emerald-700 cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
       {/* Desktop history sidebar */}
       <div className="hidden lg:block h-full">{historySidebar}</div>
 
