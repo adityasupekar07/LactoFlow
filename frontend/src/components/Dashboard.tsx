@@ -614,22 +614,41 @@ export default function Dashboard() {
         ? rawDisplayCollections.filter((c) => c.shift === milkShift)
         : rawDisplayCollections;
 
-  // Filter out reversed entries from volume/amount totals & averages
-  const activeDisplayCollections = displayCollections.filter(c => !c.isReversed);
-  const milkTotalLitres = activeDisplayCollections.reduce(
-    (sum, c) => sum.plus(new Decimal(c.quantity || 0)),
-    new Decimal(0)
-  ).toNumber();
-  const milkTotalAmount = activeDisplayCollections.reduce(
-    (sum, c) => sum.plus(new Decimal(c.totalAmount || 0)),
-    new Decimal(0)
-  ).toNumber();
-  const milkAvgFat = activeDisplayCollections.length
-    ? (activeDisplayCollections.reduce((sum, c) => sum + c.fat, 0) / activeDisplayCollections.length).toFixed(1)
-    : '0.0';
-  const milkAvgSnf = activeDisplayCollections.length
-    ? (activeDisplayCollections.reduce((sum, c) => sum + c.snf, 0) / activeDisplayCollections.length).toFixed(1)
-    : '0.0';
+  // Shared metrics helper for non-reversed milk entries
+  const computeMilkMetrics = (entries: typeof collections) => {
+    const active = entries.filter(c => !c.isReversed);
+    const totalLitres = active.reduce(
+      (sum, c) => sum.plus(new Decimal(c.quantity || 0)),
+      new Decimal(0)
+    ).toNumber();
+    const totalAmount = active.reduce(
+      (sum, c) => sum.plus(new Decimal(c.totalAmount || 0)),
+      new Decimal(0)
+    ).toNumber();
+    const avgFatVal = active.length
+      ? (active.reduce((sum, c) => sum + c.fat, 0) / active.length).toFixed(1)
+      : '0.0';
+    const avgSnfVal = active.length
+      ? (active.reduce((sum, c) => sum + c.snf, 0) / active.length).toFixed(1)
+      : '0.0';
+    return { active, totalLitres, totalAmount, avgFat: avgFatVal, avgSnf: avgSnfVal };
+  };
+
+  const {
+    active: activeDisplayCollections,
+    totalLitres: milkTotalLitres,
+    totalAmount: milkTotalAmount,
+    avgFat: milkAvgFat,
+    avgSnf: milkAvgSnf,
+  } = computeMilkMetrics(displayCollections);
+
+  const {
+    active: activeTodayCollections,
+    totalLitres: todayTotalLitres,
+    totalAmount: todayTotalAmount,
+    avgFat: todayAvgFat,
+    avgSnf: todayAvgSnf,
+  } = computeMilkMetrics(todayCollections);
 
   const availablePurchases = purchases.filter(p => p.remainingQuantity > 0);
   const outOfStockPurchases = purchases.filter(p => p.remainingQuantity <= 0);
@@ -1370,94 +1389,184 @@ export default function Dashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
               <div className="lg:col-span-8 light-panel rounded-xl p-6">
-                <h3 className="text-sm font-bold text-[#091e42] uppercase tracking-wider mb-4 border-b pb-2">
-                  {t('dashboard', 'todaysMilkCollections')} ({todayCollections.length})
-                </h3>
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <h3 className="text-sm font-extrabold text-[#091e42] uppercase tracking-wider">
+                      {t('dashboard', 'todaysMilkCollections')} ({todayCollections.length})
+                    </h3>
+                    <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase ${milkShift === 'MORNING' ? 'bg-orange-100 text-orange-700' : 'bg-blue-100 text-blue-700'}`}>
+                      {milkShift === 'MORNING' ? t('dashboard', 'morning') : t('dashboard', 'evening')}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => exportMilkCollectionsCsv(todayCollections, `milk_collections_${todayDateStr}.csv`)}
+                      disabled={todayCollections.length === 0}
+                      className="px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 disabled:opacity-50 text-gray-700 text-xs font-bold rounded-lg border border-gray-300 transition flex items-center gap-1 cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" /> Export
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDbTab('milk')}
+                      className="px-2.5 py-1.5 bg-[#0052cc] hover:bg-[#0747a6] text-white text-xs font-bold rounded-lg transition flex items-center gap-1 cursor-pointer"
+                    >
+                      <Milk className="w-3.5 h-3.5" /> {t('dashboard', 'navMilkRegistry')}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                  <div className="bg-slate-50/80 border border-slate-200 px-3.5 py-3 rounded-xl flex items-center justify-between">
+                    <div>
+                      <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Entries</p>
+                      <p className="text-lg font-black text-[#091e42] tabular-nums mt-0.5">{activeTodayCollections.length}</p>
+                    </div>
+                    <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-600">
+                      <Users className="w-4 h-4" />
+                    </div>
+                  </div>
+                  <div className="bg-blue-50/70 border border-blue-200/80 px-3.5 py-3 rounded-xl flex items-center justify-between">
+                    <div>
+                      <p className="text-[10px] text-blue-700/80 font-bold uppercase tracking-wider">Total Litres</p>
+                      <p className="text-lg font-black text-blue-700 tabular-nums mt-0.5">{todayTotalLitres.toFixed(1)} L</p>
+                    </div>
+                    <div className="w-8 h-8 rounded-lg bg-white border border-blue-200 flex items-center justify-center text-blue-600">
+                      <Milk className="w-4 h-4" />
+                    </div>
+                  </div>
+                  <div className="bg-amber-50/70 border border-amber-200/80 px-3.5 py-3 rounded-xl flex items-center justify-between">
+                    <div>
+                      <p className="text-[10px] text-amber-800/80 font-bold uppercase tracking-wider">Avg FAT / SNF</p>
+                      <p className="text-lg font-black text-amber-700 tabular-nums mt-0.5">{todayAvgFat}% / {todayAvgSnf}%</p>
+                    </div>
+                    <div className="w-8 h-8 rounded-lg bg-white border border-amber-200 flex items-center justify-center text-amber-600">
+                      <Calculator className="w-4 h-4" />
+                    </div>
+                  </div>
+                  <div className="bg-emerald-50/70 border border-emerald-200/80 px-3.5 py-3 rounded-xl flex items-center justify-between">
+                    <div>
+                      <p className="text-[10px] text-emerald-800/80 font-bold uppercase tracking-wider">Total Valuation</p>
+                      <p className="text-lg font-black text-emerald-700 tabular-nums mt-0.5">
+                        ₹{todayTotalAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </p>
+                    </div>
+                    <div className="w-8 h-8 rounded-lg bg-white border border-emerald-200 flex items-center justify-center text-emerald-600">
+                      <Coins className="w-4 h-4" />
+                    </div>
+                  </div>
+                </div>
 
                 {milkStatus === 'loading' && todayCollections.length === 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs border-collapse">
-                      <thead>
-                        <tr className="border-b border-gray-200 text-gray-500 font-semibold uppercase text-[10px]">
-                          <th className="py-2.5">{t('dashboard', 'code')}</th>
-                          <th className="py-2.5">{t('dashboard', 'name')}</th>
-                          <th className="py-2.5">{t('dashboard', 'shift')}</th>
-                          <th className="py-2.5">{t('dashboard', 'qtyL')}</th>
-                          <th className="py-2.5">{t('dashboard', 'fatSnf')}</th>
-                          <th className="py-2.5 text-right">{t('dashboard', 'rate')}</th>
-                          <th className="py-2.5 text-right">{t('dashboard', 'total')}</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-200 text-gray-700">
-                        <TableSkeleton rows={4} cols={7} />
-                      </tbody>
-                    </table>
+                  <div className="rounded-xl border border-gray-300 overflow-hidden bg-white shadow-xs">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs border-collapse [&_th]:border-r [&_th]:border-gray-200 [&_th:last-child]:border-r-0 [&_td]:border-r [&_td]:border-gray-200 [&_td:last-child]:border-r-0">
+                        <thead>
+                          <tr className="bg-slate-100/90 border-b border-gray-300 text-gray-600 font-bold uppercase text-[10px] tracking-wider">
+                            <th className="py-2.5 px-3 w-10 text-center">#</th>
+                            <th className="py-2.5 px-3">{t('dashboard', 'code')}</th>
+                            <th className="py-2.5 px-3">{t('dashboard', 'name')}</th>
+                            <th className="py-2.5 px-3 text-center">{t('dashboard', 'milkLabel')}</th>
+                            <th className="py-2.5 px-3 text-center">{t('dashboard', 'shift')}</th>
+                            <th className="py-2.5 px-3 text-right">{t('dashboard', 'qtyL')}</th>
+                            <th className="py-2.5 px-3 text-right">{t('dashboard', 'fatLabel')}</th>
+                            <th className="py-2.5 px-3 text-right">{t('dashboard', 'snfLabel')}</th>
+                            <th className="py-2.5 px-3 text-right">{t('dashboard', 'rate')}</th>
+                            <th className="py-2.5 px-3 text-right">{t('dashboard', 'total')}</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-200 text-gray-700">
+                          <TableSkeleton rows={4} cols={10} />
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 ) : todayCollections.length === 0 ? (
                   <div className="text-center py-12 text-xs text-gray-400 bg-[#fafbfc] rounded-lg border border-dashed border-gray-300">
                     {t('dashboard', 'noCollectionsToday')}
                   </div>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs border-collapse">
-                      <thead>
-                        <tr className="border-b border-gray-200 text-gray-500 font-semibold uppercase text-[10px]">
-                          <th className="py-2.5">{t('dashboard', 'code')}</th>
-                          <th className="py-2.5">{t('dashboard', 'name')}</th>
-                          <th className="py-2.5">{t('dashboard', 'shift')}</th>
-                          <th className="py-2.5">{t('dashboard', 'qtyL')}</th>
-                          <th className="py-2.5">{t('dashboard', 'fatSnf')}</th>
-                          <th className="py-2.5 text-right">{t('dashboard', 'rate')}</th>
-                          <th className="py-2.5 text-right">{t('dashboard', 'total')}</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-200 text-gray-700">
-                        {paginateItems(todayCollections, overviewMilkPage, overviewMilkPageSize).map((c) => (
-                          <tr key={c.id} className={`hover:bg-gray-50 transition-colors ${c.isReversed ? 'bg-red-50/40 text-gray-400 opacity-60' : ''}`}>
-                            <td className="py-2.5 font-bold text-[#0052cc]">{c.customerCode}</td>
-                            <td className="py-2.5 font-semibold text-[#091e42]">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className={c.isReversed ? 'line-through text-gray-400' : ''}>{c.customerName}</span>
-                                {c.isReversed && (
-                                  <span className="px-1.5 py-0.5 bg-red-100 text-red-700 text-[9px] font-black rounded uppercase">
-                                    Reversed
-                                  </span>
-                                )}
-                                {c.isCorrected && !c.isReversed && (
-                                  <span className="px-1.5 py-0.5 bg-amber-100 text-amber-700 text-[9px] font-black rounded uppercase">
-                                    Corrected
-                                  </span>
-                                )}
-                              </div>
-                            </td>
-                            <td className="py-2.5">
-                              <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold ${c.shift === 'MORNING' ? 'bg-orange-100 text-orange-700' : 'bg-blue-100 text-blue-700'}`}>
-                                {c.shift === 'MORNING' ? t('dashboard', 'morning') : t('dashboard', 'evening')}
-                              </span>
-                            </td>
-                            <td className="py-2.5 font-mono">{c.quantity}</td>
-                            <td className="py-2.5 font-mono text-gray-500">{c.fat}% / {c.snf}%</td>
-                            <td className="py-2.5 text-right font-mono font-medium">₹{c.rate.toFixed(2)}</td>
-                            <td className="py-2.5 text-right font-mono font-bold text-[#091e42]">
-                              <span className={c.isReversed ? 'line-through text-red-700/60' : ''}>
-                                ₹{c.totalAmount.toFixed(2)}
-                              </span>
-                            </td>
+                  <div className="rounded-xl border border-gray-300 overflow-hidden bg-white shadow-xs">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs border-collapse [&_th]:border-r [&_th]:border-gray-200 [&_th:last-child]:border-r-0 [&_td]:border-r [&_td]:border-gray-200 [&_td:last-child]:border-r-0">
+                        <thead>
+                          <tr className="bg-slate-100/90 border-b border-gray-300 text-gray-600 font-bold uppercase text-[10px] tracking-wider">
+                            <th className="py-2.5 px-3 w-10 text-center">#</th>
+                            <th className="py-2.5 px-3">{t('dashboard', 'code')}</th>
+                            <th className="py-2.5 px-3">{t('dashboard', 'name')}</th>
+                            <th className="py-2.5 px-3 text-center">{t('dashboard', 'milkLabel')}</th>
+                            <th className="py-2.5 px-3 text-center">{t('dashboard', 'shift')}</th>
+                            <th className="py-2.5 px-3 text-right">{t('dashboard', 'qtyL')}</th>
+                            <th className="py-2.5 px-3 text-right">{t('dashboard', 'fatLabel')}</th>
+                            <th className="py-2.5 px-3 text-right">{t('dashboard', 'snfLabel')}</th>
+                            <th className="py-2.5 px-3 text-right">{t('dashboard', 'rate')}</th>
+                            <th className="py-2.5 px-3 text-right">{t('dashboard', 'total')}</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                    <PaginationControls
-                      page={overviewMilkPage}
-                      totalItems={todayCollections.length}
-                      pageSize={overviewMilkPageSize}
-                      onPageChange={setOverviewMilkPage}
-                      onPageSizeChange={(size) => {
-                        setOverviewMilkPageSize(size);
-                        setOverviewMilkPage(1);
-                      }}
-                      itemLabel="entries"
-                    />
+                        </thead>
+                        <tbody className="divide-y divide-gray-200 text-gray-700">
+                          {paginateItems(todayCollections, overviewMilkPage, overviewMilkPageSize).map((c, idx) => (
+                            <tr key={c.id} className={`even:bg-slate-50/50 hover:bg-blue-50/40 transition-colors ${c.isReversed ? 'bg-red-50/40 text-gray-400 opacity-60' : ''}`}>
+                              <td className="py-2.5 px-3 text-center font-mono text-gray-400 tabular-nums">
+                                {(overviewMilkPage - 1) * overviewMilkPageSize + idx + 1}
+                              </td>
+                              <td className="py-2.5 px-3">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-50 text-[#0052cc] border border-blue-200/70 font-mono font-bold text-[11px]">
+                                  #{c.customerCode}
+                                </span>
+                              </td>
+                              <td className="py-2.5 px-3 font-semibold text-[#091e42]">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <span className={c.isReversed ? 'line-through text-gray-400' : ''}>{c.customerName}</span>
+                                  {c.isReversed && (
+                                    <span className="px-1.5 py-0.5 bg-red-100 text-red-700 text-[9px] font-black rounded uppercase">
+                                      Reversed
+                                    </span>
+                                  )}
+                                  {c.isCorrected && !c.isReversed && (
+                                    <span className="px-1.5 py-0.5 bg-amber-100 text-amber-700 text-[9px] font-black rounded uppercase">
+                                      Corrected
+                                    </span>
+                                  )}
+                                </div>
+                              </td>
+                              <td className="py-2.5 px-3 text-center">
+                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${c.milkType === 'BUFFALO' ? 'bg-slate-800 text-white' : 'bg-amber-100 text-amber-800'}`}>
+                                  {c.milkType}
+                                </span>
+                              </td>
+                              <td className="py-2.5 px-3 text-center">
+                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${c.shift === 'MORNING' ? 'bg-orange-100 text-orange-700' : 'bg-blue-100 text-blue-700'}`}>
+                                  {c.shift === 'MORNING' ? t('dashboard', 'morning') : t('dashboard', 'evening')}
+                                </span>
+                              </td>
+                              <td className="py-2.5 px-3 text-right font-mono font-semibold tabular-nums">{c.quantity}</td>
+                              <td className="py-2.5 px-3 text-right font-mono text-gray-600 tabular-nums">{c.fat}%</td>
+                              <td className="py-2.5 px-3 text-right font-mono text-gray-600 tabular-nums">{c.snf}%</td>
+                              <td className="py-2.5 px-3 text-right font-mono font-medium tabular-nums">₹{c.rate.toFixed(2)}</td>
+                              <td className="py-2.5 px-3 text-right font-mono font-bold text-[#091e42] tabular-nums">
+                                <span className={c.isReversed ? 'line-through text-red-700/60' : ''}>
+                                  ₹{c.totalAmount.toFixed(2)}
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <div className="px-3 py-2 border-t border-gray-200 bg-gray-50/50">
+                      <PaginationControls
+                        page={overviewMilkPage}
+                        totalItems={todayCollections.length}
+                        pageSize={overviewMilkPageSize}
+                        onPageChange={setOverviewMilkPage}
+                        onPageSizeChange={(size) => {
+                          setOverviewMilkPageSize(size);
+                          setOverviewMilkPage(1);
+                        }}
+                        itemLabel="entries"
+                      />
+                    </div>
                   </div>
                 )}
               </div>
