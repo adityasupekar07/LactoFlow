@@ -5,6 +5,11 @@ import { useFarmerAuthStore } from './store/useFarmerAuthStore';
 import { FarmerLoginPage } from './pages/FarmerLoginPage';
 import { DairySelectPage } from './pages/DairySelectPage';
 import { FarmerLayout, type FarmerTab } from './layouts/FarmerLayout';
+import { OverviewTab } from './pages/OverviewTab';
+import { MilkCollectionTab } from './pages/MilkCollectionTab';
+import { AdvancesTab } from './pages/AdvancesTab';
+import { FeedSalesTab } from './pages/FeedSalesTab';
+import { SettlementsTab } from './pages/SettlementsTab';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -43,10 +48,13 @@ function FarmerPortalContent() {
 
   return (
     <FarmerLayout activeTab={activeTab} onTabChange={setActiveTab}>
-      <div className="bg-white rounded-2xl border border-gray-200 p-6 text-sm text-gray-600">
-        Selected Dairy ID: <span className="font-mono font-bold text-[#091e42]">{selectedDairyId}</span> — Active Tab:{' '}
-        <span className="font-bold text-[#0052cc]">{activeTab}</span>
-      </div>
+      {activeTab === 'overview' && (
+        <OverviewTab adminId={selectedDairyId} onNavigateTab={setActiveTab} />
+      )}
+      {activeTab === 'milk' && <MilkCollectionTab adminId={selectedDairyId} />}
+      {activeTab === 'advances' && <AdvancesTab adminId={selectedDairyId} />}
+      {activeTab === 'feed' && <FeedSalesTab adminId={selectedDairyId} />}
+      {activeTab === 'settlements' && <SettlementsTab adminId={selectedDairyId} />}
     </FarmerLayout>
   );
 }
