@@ -186,7 +186,8 @@ export async function getEffectiveSubscription(adminId: string) {
 export async function createRazorpayOrderForDairy(
   adminId: string,
   planId: string,
-  billingCycle: SubscriptionBillingCycle
+  billingCycle: SubscriptionBillingCycle,
+  mode: "NEW" | "EXTEND" = "NEW"
 ) {
   const keyId = process.env.RAZORPAY_KEY_ID || "";
   const keySecret = process.env.RAZORPAY_KEY_SECRET || "";
@@ -242,6 +243,7 @@ export async function createRazorpayOrderForDairy(
         planId: plan.id,
         planCode: plan.code,
         billingCycle,
+        mode,
       },
     }),
     signal: AbortSignal.timeout(15000),
@@ -263,7 +265,7 @@ export async function createRazorpayOrderForDairy(
       referenceNo: rzpData.id,
       razorpayOrderId: rzpData.id,
       status: SubscriptionPaymentStatus.PENDING,
-      notes: `${plan.id}|${billingCycle}|${plan.name}`,
+      notes: `${plan.id}|${billingCycle}|${mode}|${plan.name}`,
     },
   });
 
@@ -333,11 +335,12 @@ export async function verifyAndActivateRazorpayPayment(
     return { alreadyVerified: true, payment: paymentRecord, subscriptionStatus: status };
   }
 
-  const [planId, rawCycle] = (paymentRecord.notes || "").split("|");
+  const [planId, rawCycle, rawMode] = (paymentRecord.notes || "").split("|");
   const billingCycle =
     rawCycle === SubscriptionBillingCycle.YEARLY
       ? SubscriptionBillingCycle.YEARLY
       : SubscriptionBillingCycle.MONTHLY;
+  const mode: "NEW" | "EXTEND" = rawMode === "EXTEND" ? "EXTEND" : "NEW";
 
   const plan =
     (planId && (await prisma.subscriptionPlan.findUnique({ where: { id: planId } }))) ||
@@ -347,7 +350,7 @@ export async function verifyAndActivateRazorpayPayment(
     throw new ApiError(404, "Subscription plan not found", { code: "PLAN_NOT_FOUND" });
   }
 
-  const [trialSettings, priorPaidCount] = await Promise.all([
+  const [trialSettings, priorPaidCount, activeSub] = await Promise.all([
     getPlatformTrialSettings(),
     prisma.subscriptionPayment.count({
       where: {
@@ -355,16 +358,25 @@ export async function verifyAndActivateRazorpayPayment(
         status: SubscriptionPaymentStatus.PAID,
       },
     }),
+    prisma.dairySubscription.findFirst({
+      where: {
+        adminId,
+        status: { in: [SubscriptionStatus.ACTIVE, SubscriptionStatus.TRIAL] },
+      },
+      orderBy: { endDate: "desc" },
+    }),
   ]);
-
-  const bonusTrialDays =
-    priorPaidCount === 0 && trialSettings.defaultTrialDays > 0
-      ? trialSettings.defaultTrialDays
-      : 0;
 
   const now = new Date();
   const months = billingCycle === SubscriptionBillingCycle.YEARLY ? 12 : 1;
-  const endDate = new Date(now);
+  const isExtendingActive = mode === "EXTEND" && activeSub && activeSub.endDate > now;
+  const baseDate = isExtendingActive ? new Date(activeSub.endDate) : new Date(now);
+  const bonusTrialDays =
+    !isExtendingActive && priorPaidCount === 0 && trialSettings.defaultTrialDays > 0
+      ? trialSettings.defaultTrialDays
+      : 0;
+
+  const endDate = new Date(baseDate);
   endDate.setMonth(endDate.getMonth() + months);
   if (bonusTrialDays > 0) {
     endDate.setDate(endDate.getDate() + bonusTrialDays);
@@ -387,10 +399,11 @@ export async function verifyAndActivateRazorpayPayment(
         billingCycle,
         startDate: now,
         endDate,
-        notes:
-          bonusTrialDays > 0
-            ? `Razorpay verified (${input.razorpayPaymentId}) + ${bonusTrialDays}d first-time free trial`
-            : `Razorpay verified (${input.razorpayPaymentId})`,
+        notes: isExtendingActive
+          ? `Razorpay extended (${input.razorpayPaymentId})`
+          : bonusTrialDays > 0
+          ? `Razorpay verified (${input.razorpayPaymentId}) + ${bonusTrialDays}d first-time free trial`
+          : `Razorpay verified (${input.razorpayPaymentId})`,
       },
       include: { plan: true },
     });

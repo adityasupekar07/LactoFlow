@@ -7,6 +7,7 @@ import {
   Loader2,
   AlertTriangle,
   Sparkles,
+  CalendarPlus,
 } from 'lucide-react';
 import { request } from '../../utils/api';
 
@@ -101,7 +102,7 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
     void loadData();
   }, [loadData]);
 
-  const handlePayWithRazorpay = async (plan: PlanItem) => {
+  const handlePayWithRazorpay = async (plan: PlanItem, mode: 'NEW' | 'EXTEND' = 'NEW') => {
     setMessage(null);
     if (!window.Razorpay) {
       setMessage({
@@ -123,6 +124,7 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
       }>('/subscription/create-order', 'POST', {
         planId: plan.id,
         billingCycle,
+        mode,
       });
 
       const rzp = new window.Razorpay({
@@ -130,7 +132,7 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
         amount: order.amountPaise,
         currency: order.currency,
         name: 'Smart Dairy',
-        description: `${plan.name} (${billingCycle})`,
+        description: `${mode === 'EXTEND' ? 'Extend ' : ''}${plan.name} (${billingCycle})`,
         order_id: order.orderId,
         prefill: {
           name: order.prefill?.name || '',
@@ -146,7 +148,10 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
             await request('/subscription/verify-payment', 'POST', response);
             setMessage({
               type: 'success',
-              text: `Payment verified! Your ${plan.name} subscription is now active.`,
+              text:
+                mode === 'EXTEND'
+                  ? `Payment verified! Your ${plan.name} plan has been extended.`
+                  : `Payment verified! Your ${plan.name} subscription is now active.`,
             });
             await loadData();
             onActivated?.();
@@ -245,14 +250,34 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
           )}
         </div>
 
-        <div className="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
-          <Clock className="w-5 h-5 text-[#0052cc]" />
-          <div>
-            <div className="text-[10px] font-bold uppercase text-gray-500">Remaining</div>
-            <div className="text-lg font-black text-[#091e42]">
-              {statusData?.daysRemaining ?? 0} {statusData?.daysRemaining === 1 ? 'day' : 'days'}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
+            <Clock className="w-5 h-5 text-[#0052cc]" />
+            <div>
+              <div className="text-[10px] font-bold uppercase text-gray-500">Remaining</div>
+              <div className="text-lg font-black text-[#091e42]">
+                {statusData?.daysRemaining ?? 0} {statusData?.daysRemaining === 1 ? 'day' : 'days'}
+              </div>
             </div>
           </div>
+
+          {!isPaywall &&
+            (statusData?.daysRemaining ?? 0) > 0 &&
+            (() => {
+              const currentPlanItem = plans.find((p) => p.id === statusData?.plan?.id);
+              if (!currentPlanItem) return null;
+              return (
+                <button
+                  type="button"
+                  disabled={Boolean(payingPlanId)}
+                  onClick={() => void handlePayWithRazorpay(currentPlanItem, 'EXTEND')}
+                  className="px-4 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                >
+                  <CalendarPlus className="w-4 h-4 text-amber-700" />
+                  <span>Extend Current Plan</span>
+                </button>
+              );
+            })()}
         </div>
       </div>
 
@@ -289,6 +314,10 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
             const price =
               billingCycle === 'YEARLY' ? Number(plan.priceYearly) : Number(plan.priceMonthly);
             const isPaying = payingPlanId === plan.id;
+            const isCurrentActivePlan =
+              !isPaywall &&
+              (statusData?.daysRemaining ?? 0) > 0 &&
+              statusData?.plan?.id === plan.id;
             return (
               <div
                 key={plan.id}
@@ -336,7 +365,9 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
                 <button
                   type="button"
                   disabled={Boolean(payingPlanId)}
-                  onClick={() => void handlePayWithRazorpay(plan)}
+                  onClick={() =>
+                    void handlePayWithRazorpay(plan, isCurrentActivePlan ? 'EXTEND' : 'NEW')
+                  }
                   className="mt-5 w-full py-2.5 rounded-xl bg-[#0052cc] hover:bg-[#0747a6] disabled:bg-blue-300 text-white text-xs font-bold transition cursor-pointer flex items-center justify-center gap-2"
                 >
                   {isPaying ? (
@@ -347,7 +378,11 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
                   ) : (
                     <>
                       <CreditCard className="w-4 h-4" />
-                      <span>Pay ₹{price.toLocaleString('en-IN')} with Razorpay</span>
+                      <span>
+                        {isCurrentActivePlan
+                          ? `Extend Plan — Pay ₹${price.toLocaleString('en-IN')}`
+                          : `Pay ₹${price.toLocaleString('en-IN')} with Razorpay`}
+                      </span>
                     </>
                   )}
                 </button>

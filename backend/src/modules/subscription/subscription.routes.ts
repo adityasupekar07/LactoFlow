@@ -18,6 +18,7 @@ const router = Router();
 const createOrderSchema = z.object({
   planId: z.string().trim().min(1, "planId is required"),
   billingCycle: z.nativeEnum(SubscriptionBillingCycle).default(SubscriptionBillingCycle.MONTHLY),
+  mode: z.enum(["NEW", "EXTEND"]).optional().default("NEW"),
 });
 
 const verifyPaymentSchema = z.object({
@@ -96,7 +97,8 @@ router.post(
     const order = await createRazorpayOrderForDairy(
       req.user.id,
       parsed.data.planId,
-      parsed.data.billingCycle
+      parsed.data.billingCycle,
+      parsed.data.mode
     );
 
     res.status(200).json(new ApiResponse(200, "Razorpay order created", order));
