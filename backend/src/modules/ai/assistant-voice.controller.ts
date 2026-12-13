@@ -115,8 +115,10 @@ export const assistantVoiceController = {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 35000);
 
-    req.on("close", () => {
-      controller.abort();
+    res.on("close", () => {
+      if (!res.writableFinished) {
+        controller.abort();
+      }
     });
 
     const payload = {
