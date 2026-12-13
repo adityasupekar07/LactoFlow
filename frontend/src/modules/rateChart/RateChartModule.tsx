@@ -8,6 +8,7 @@ import {
   Table2,
   Loader2,
   FileSpreadsheet,
+  Trash2,
 } from 'lucide-react';
 import {
   useRateChartsQuery,
@@ -47,6 +48,7 @@ export const RateChartModule: React.FC = () => {
   const [importTargetChart, setImportTargetChart] = useState<RateChart | null>(null);
   const [previewTargetChart, setPreviewTargetChart] = useState<RateChart | null>(null);
   const [historyTargetChart, setHistoryTargetChart] = useState<RateChart | null>(null);
+  const [deleteTargetChart, setDeleteTargetChart] = useState<RateChart | null>(null);
 
   // Activation Conflict State (HTTP 409)
   const [conflictModalData, setConflictModalData] = useState<{
@@ -162,15 +164,21 @@ export const RateChartModule: React.FC = () => {
     }
   };
 
-  const handleDelete = async (chart: RateChart) => {
-    if (!confirm(`${t('rateChart', 'confirmDelete')} (${chart.name})`)) return;
+  const handleDelete = (chart: RateChart) => {
+    setDeleteTargetChart(chart);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTargetChart) return;
     setFeedbackMsg(null);
     try {
-      await deleteChart.mutateAsync(chart.id);
-      setFeedbackMsg({ type: 'success', text: t('rateChart', 'deletedSuccess') });
+      await deleteChart.mutateAsync(deleteTargetChart.id);
+      setFeedbackMsg({ type: 'success', text: `${deleteTargetChart.name}: ${t('rateChart', 'deletedSuccess')}` });
+      setDeleteTargetChart(null);
       refetch();
     } catch (err: any) {
       setFeedbackMsg({ type: 'error', text: err.message || 'Cannot delete rate chart.' });
+      setDeleteTargetChart(null);
     }
   };
 
@@ -517,6 +525,61 @@ export const RateChartModule: React.FC = () => {
           chartName={historyTargetChart.name}
           onClose={() => setHistoryTargetChart(null)}
         />
+      )}
+
+      {deleteTargetChart && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-gray-200">
+            <div className="px-6 py-4 bg-red-50 border-b border-red-100 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-extrabold text-base text-[#091e42]">
+                  {deleteTargetChart.status === 'DRAFT' ? t('rateChart', 'deleteDraft') : t('common', 'delete')}
+                </h3>
+                <p className="text-xs text-red-700 font-medium">
+                  {deleteTargetChart.name} · {deleteTargetChart.milkType} ({deleteTargetChart.status})
+                </p>
+              </div>
+            </div>
+
+            <div className="p-6 space-y-5">
+              <p className="text-sm text-gray-700 leading-relaxed">
+                {t('rateChart', 'confirmDelete')}
+              </p>
+
+              <div className="flex items-center justify-end gap-3 pt-2 border-t border-gray-100">
+                <button
+                  type="button"
+                  disabled={deleteChart.isPending}
+                  onClick={() => setDeleteTargetChart(null)}
+                  className="px-4 py-2 text-sm font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition cursor-pointer disabled:opacity-50"
+                >
+                  {t('common', 'cancel')}
+                </button>
+                <button
+                  type="button"
+                  disabled={deleteChart.isPending}
+                  onClick={handleConfirmDelete}
+                  className="px-5 py-2 text-sm font-bold text-white bg-red-600 hover:bg-red-700 disabled:bg-red-300 rounded-xl transition shadow-sm cursor-pointer inline-flex items-center gap-2"
+                >
+                  {deleteChart.isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>{t('common', 'loading')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="w-4 h-4" />
+                      <span>{t('common', 'delete')}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
