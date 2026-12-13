@@ -347,10 +347,28 @@ export async function verifyAndActivateRazorpayPayment(
     throw new ApiError(404, "Subscription plan not found", { code: "PLAN_NOT_FOUND" });
   }
 
+  const [trialSettings, priorPaidCount] = await Promise.all([
+    getPlatformTrialSettings(),
+    prisma.subscriptionPayment.count({
+      where: {
+        adminId,
+        status: SubscriptionPaymentStatus.PAID,
+      },
+    }),
+  ]);
+
+  const bonusTrialDays =
+    priorPaidCount === 0 && trialSettings.defaultTrialDays > 0
+      ? trialSettings.defaultTrialDays
+      : 0;
+
   const now = new Date();
   const months = billingCycle === SubscriptionBillingCycle.YEARLY ? 12 : 1;
   const endDate = new Date(now);
   endDate.setMonth(endDate.getMonth() + months);
+  if (bonusTrialDays > 0) {
+    endDate.setDate(endDate.getDate() + bonusTrialDays);
+  }
 
   const result = await prisma.$transaction(async (tx) => {
     await tx.dairySubscription.updateMany({
@@ -369,7 +387,10 @@ export async function verifyAndActivateRazorpayPayment(
         billingCycle,
         startDate: now,
         endDate,
-        notes: `Razorpay verified (${input.razorpayPaymentId})`,
+        notes:
+          bonusTrialDays > 0
+            ? `Razorpay verified (${input.razorpayPaymentId}) + ${bonusTrialDays}d first-time free trial`
+            : `Razorpay verified (${input.razorpayPaymentId})`,
       },
       include: { plan: true },
     });

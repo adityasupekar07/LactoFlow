@@ -13,7 +13,10 @@ import ApiError from "../../utils/ApiError.js";
 import ApiResponse from "../../utils/ApiResponse.js";
 import asyncHandler from "../../utils/asyncHandler.js";
 import { cacheKeys } from "../../utils/cacheKeys.js";
-import { calculateDaysRemaining } from "../subscription/subscription.service.js";
+import {
+  calculateDaysRemaining,
+  getPlatformTrialSettings,
+} from "../subscription/subscription.service.js";
 import {
   requireSuperAdminRoles,
   superAdminAuthMiddleware,
@@ -272,9 +275,13 @@ router.post(
       throw new ApiError(400, parsed.error.issues[0]?.message || "Invalid renewal payload");
     }
 
-    const [dairy, plan] = await Promise.all([
+    const [dairy, plan, trialSettings, priorPaidCount] = await Promise.all([
       prisma.admin.findUnique({ where: { id: adminId }, select: { id: true, mobile: true } }),
       prisma.subscriptionPlan.findUnique({ where: { id: parsed.data.planId } }),
+      getPlatformTrialSettings(),
+      prisma.subscriptionPayment.count({
+        where: { adminId, status: SubscriptionPaymentStatus.PAID },
+      }),
     ]);
 
     if (!dairy) {
@@ -294,9 +301,17 @@ router.post(
         : Number(plan.priceMonthly) * months;
     const paymentAmount = parsed.data.amount ?? defaultAmount;
 
+    const bonusTrialDays =
+      priorPaidCount === 0 && paymentAmount > 0 && trialSettings.defaultTrialDays > 0
+        ? trialSettings.defaultTrialDays
+        : 0;
+
     const now = new Date();
     const endDate = new Date(now);
     endDate.setMonth(endDate.getMonth() + months);
+    if (bonusTrialDays > 0) {
+      endDate.setDate(endDate.getDate() + bonusTrialDays);
+    }
 
     const result = await prisma.$transaction(async (tx) => {
       await tx.dairySubscription.updateMany({
