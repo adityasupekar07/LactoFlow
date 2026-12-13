@@ -7,6 +7,7 @@ import ApiError from "../../utils/ApiError.js";
 import logger from "../../config/logger.js";
 import { cache } from "../../services/cache.service.js";
 import { cacheInvalidation } from "../../services/cacheInvalidation.service.js";
+import { dispatchDairyEvent } from "../../services/webhook.service.js";
 import { cacheTtlConfig } from "../../config/cacheTtl.js";
 import { cacheKeys } from "../../utils/cacheKeys.js";
 import {
@@ -390,7 +391,7 @@ const createMilkEntry = async (adminId: string, payload: any) => {
     totalAmount: calcResult.totalAmount,
   });
 
-  // 9. Cache Invalidations (Non-blocking fail-safe, post-commit)
+  // 9. Cache Invalidations & Non-blocking n8n Webhook (post-commit)
   try {
     await cacheInvalidation.onMilkCollectionChanged(adminId, {
       updatedDate: (savedEntry as any)?.date,
@@ -398,6 +399,29 @@ const createMilkEntry = async (adminId: string, payload: any) => {
   } catch (cacheErr) {
     logger.warn("[CACHE OPERATIONS FAILED - GRACEFULLY IGNORED]", { error: cacheErr });
   }
+
+  void dispatchDairyEvent({
+    eventId: `milk_${savedEntry.id}`,
+    eventType: "MILK_ENTRY_CREATED",
+    adminId,
+    customer: {
+      code: customer.code,
+      name: customer.name,
+      mobile: customer.mobile,
+      email: null,
+    },
+    data: {
+      milkEntryId: savedEntry.id,
+      date: (savedEntry as any).date,
+      shift: (savedEntry as any).shift,
+      milkType: (savedEntry as any).milkType,
+      quantity: Number((savedEntry as any).quantity),
+      fat: Number((savedEntry as any).fat || 0),
+      snf: (savedEntry as any).snf != null ? Number((savedEntry as any).snf) : null,
+      rate: Number((savedEntry as any).rate || 0),
+      totalAmount: Number((savedEntry as any).totalAmount || 0),
+    },
+  });
 
   // 10. Return saved collection and calculation snapshot
   return {

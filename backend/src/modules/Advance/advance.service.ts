@@ -4,6 +4,7 @@ from "../../db/index.js";
 import ApiError
 from "../../utils/ApiError.js";
 import { cacheInvalidation } from "../../services/cacheInvalidation.service.js";
+import { dispatchDairyEvent } from "../../services/webhook.service.js";
 
 import { generateAdvanceNumber }
 from "./advance.utils.js";
@@ -109,6 +110,28 @@ if (
       }
     );
     await cacheInvalidation.onFinancialChanged(adminId);
+
+    void dispatchDairyEvent({
+      eventId: `adv_${created.id}`,
+      eventType: "ADVANCE_RECORDED",
+      adminId,
+      customer: {
+        code: customer.code,
+        name: customer.name,
+        mobile: customer.mobile,
+        email: null,
+      },
+      data: {
+        advanceId: created.id,
+        advanceNumber: created.advanceNumber,
+        action: "GIVEN",
+        amount: Number(created.originalAmount),
+        pendingAmount: Number(created.pendingAmount),
+        givenDate: created.givenDate,
+        notes: created.notes ?? null,
+      },
+    });
+
     return created;
   };
 

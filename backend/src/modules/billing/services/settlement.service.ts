@@ -5,6 +5,7 @@ import prisma from '../../../db/index.js';
 import ApiError from '../../../utils/ApiError.js';
 import logger from '../../../config/logger.js';
 import { cacheInvalidation } from '../../../services/cacheInvalidation.service.js';
+import { dispatchDairyEvent } from '../../../services/webhook.service.js';
 import { formatIstDate, getIstStartOfDay, getIstEndOfDay } from '../../rateChart/utils/dateUtils.js';
 import { BillingRepository } from '../repositories/billing.repository.js';
 import { AdvanceRepository } from '../repositories/advance.repository.js';
@@ -735,6 +736,43 @@ export class SettlementService {
     );
 
     await cacheInvalidation.onFinancialChanged(adminId, { settledMilkEntries: true });
+
+    void (async () => {
+      try {
+        const customer = await prisma.customer.findUnique({
+          where: { id: finalized.farmerId },
+          select: { code: true, name: true, mobile: true },
+        });
+        if (customer) {
+          await dispatchDairyEvent({
+            eventId: `settle_${finalized.settlementId}`,
+            eventType: 'BILL_SETTLEMENT_FINALIZED',
+            adminId,
+            customer: {
+              code: customer.code,
+              name: customer.name,
+              mobile: customer.mobile,
+              email: null,
+            },
+            data: {
+              settlementId: finalized.settlementId,
+              settlementNumber: finalized.settlementNumber,
+              cycleStartDate: finalized.billingPeriod.startDate,
+              cycleEndDate: finalized.billingPeriod.endDate,
+              totalLitres: Number(finalized.milkSummary.totalLitres),
+              grossMilkAmount: Number(finalized.settlementSummary.grossAmount),
+              feedDeductionAmount: Number(finalized.feedSummary.deducted),
+              advanceDeductionAmount: Number(finalized.advanceSummary.deducted),
+              netPayableAmount: Number(finalized.settlementSummary.netPayable),
+              settledAt: finalized.settledAt,
+            },
+          });
+        }
+      } catch (err) {
+        logger.warn('Failed to prepare settlement webhook event', { error: err });
+      }
+    })();
+
     return finalized;
   }
 

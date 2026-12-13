@@ -5,6 +5,7 @@ from "../../db/index.js";
 import ApiError
 from "../../utils/ApiError.js";
 import { cacheInvalidation } from "../../services/cacheInvalidation.service.js";
+import { dispatchDairyEvent } from "../../services/webhook.service.js";
 import { buildPaginationMeta, type PaginationQuery } from "../../utils/pagination.js";
 
 /**
@@ -154,6 +155,8 @@ export const createFoodSale =
 
                                         code:
                                             true,
+
+                                        mobile: true,
                                     },
                                 },
 
@@ -191,6 +194,29 @@ export const createFoodSale =
 
         await cacheInvalidation.onFeedInventoryChanged(adminId);
         await cacheInvalidation.onFinancialChanged(adminId);
+
+        void dispatchDairyEvent({
+            eventId: `feed_${result.id}`,
+            eventType: "FEED_SALE_CREATED",
+            adminId,
+            customer: {
+                code: result.customer.code,
+                name: result.customer.name,
+                mobile: result.customer.mobile,
+                email: null,
+            },
+            data: {
+                foodSaleId: result.id,
+                foodName: result.foodName,
+                quantity: result.quantity,
+                sellRate: result.sellRate,
+                totalAmount: result.totalAmount,
+                amountPaid: result.amountPaid,
+                pendingAmount: result.pendingAmount,
+                isCashPayment: result.isCashPayment,
+                saleDate: result.saleDate,
+            },
+        });
 
         return result;
     };
