@@ -531,6 +531,12 @@ export default function Dashboard() {
   }, [milkErrorMsg]);
 
   useEffect(() => {
+    if (!milkError) return;
+    setMilkSuccessMsg('');
+    setMilkErrorMsg(milkError);
+  }, [milkError]);
+
+  useEffect(() => {
     if (!farmerSuccessMsg) return;
     const timer = setTimeout(() => setFarmerSuccessMsg(''), 4000);
     return () => clearTimeout(timer);
