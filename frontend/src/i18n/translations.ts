@@ -93,6 +93,21 @@ export interface Translations {
     terms: string;
     privacy: string;
     support: string;
+    pricingTrialBadge: string;
+    pricingTitle: string;
+    pricingSubtitle: string;
+    pricingMonthly: string;
+    pricingYearly: string;
+    pricingLoading: string;
+    pricingEmpty: string;
+    pricingTrialTag: string;
+    pricingPerYear: string;
+    pricingPerMonth: string;
+    pricingUpToFarmers: string;
+    pricingAiIncluded: string;
+    pricingCoreTools: string;
+    pricingGoToDashboard: string;
+    pricingStartTrial: string;
   };
   auth: {
     signInTitle: string;
@@ -412,6 +427,21 @@ export const translations: Record<Language, Translations> = {
       terms: 'Terms',
       privacy: 'Privacy',
       support: 'Contact Support',
+      pricingTrialBadge: 'Start with a {days}-day free trial — no card required',
+      pricingTitle: 'Simple, Transparent Plans for Every Dairy',
+      pricingSubtitle: 'Plans and trial periods are synced live with our platform configuration. Upgrade or renew anytime via Razorpay.',
+      pricingMonthly: 'Monthly',
+      pricingYearly: 'Yearly',
+      pricingLoading: 'Loading subscription plans...',
+      pricingEmpty: 'Subscription plans are currently being configured. Sign up to start your free trial!',
+      pricingTrialTag: '{days}d Trial Plan',
+      pricingPerYear: '/year',
+      pricingPerMonth: '/month',
+      pricingUpToFarmers: 'Up to {count} farmers',
+      pricingAiIncluded: 'AI Voice & Analytics Assistant Included',
+      pricingCoreTools: 'Core Dairy & Billing Tools',
+      pricingGoToDashboard: 'Go to Dashboard',
+      pricingStartTrial: 'Start {days}-Day Free Trial',
     },
     auth: {
       signInTitle: 'Sign In to LactoFlow',
@@ -729,6 +759,21 @@ export const translations: Record<Language, Translations> = {
       terms: 'नियम',
       privacy: 'गोपनीयता',
       support: 'सहायता',
+      pricingTrialBadge: '{days} दिनों के निःशुल्क ट्रायल के साथ शुरू करें — कोई कार्ड आवश्यक नहीं',
+      pricingTitle: 'हर डेयरी के लिए सरल और पारदर्शी प्लान',
+      pricingSubtitle: 'प्लान और ट्रायल अवधि हमारे प्लेटफॉर्म कॉन्फ़िगरेशन के साथ लाइव सिंक होते हैं। Razorpay के माध्यम से कभी भी अपग्रेड या नवीनीकरण करें।',
+      pricingMonthly: 'मासिक',
+      pricingYearly: 'वार्षिक',
+      pricingLoading: 'सदस्यता प्लान लोड हो रहे हैं...',
+      pricingEmpty: 'सदस्यता प्लान अभी कॉन्फ़िगर किए जा रहे हैं। अपना निःशुल्क ट्रायल शुरू करने के लिए साइन अप करें!',
+      pricingTrialTag: '{days} दिन ट्रायल प्लान',
+      pricingPerYear: '/वर्ष',
+      pricingPerMonth: '/माह',
+      pricingUpToFarmers: '{count} किसानों तक',
+      pricingAiIncluded: 'AI वॉइस और एनालिटिक्स असिस्टेंट शामिल',
+      pricingCoreTools: 'मुख्य डेयरी और बिलिंग टूल्स',
+      pricingGoToDashboard: 'डैशबोर्ड पर जाएं',
+      pricingStartTrial: '{days}-दिन का निःशुल्क ट्रायल शुरू करें',
     },
     auth: {
       signInTitle: 'लेक्टोफ्लो में साइन इन करें',
@@ -1046,6 +1091,21 @@ export const translations: Record<Language, Translations> = {
       terms: 'अटी',
       privacy: 'गोपनीयता',
       support: 'संपर्क व मदत',
+      pricingTrialBadge: '{days} दिवसांच्या मोफत ट्रायलसह सुरुवात करा — कोणत्याही कार्डची गरज नाही',
+      pricingTitle: 'प्रत्येक डेअरीसाठी सोपे आणि पारदर्शक प्लॅन्स',
+      pricingSubtitle: 'प्लॅन्स आणि ट्रायल कालावधी आमच्या प्लॅटफॉर्म सेटिंग्जशी थेट जोडलेले आहेत. Razorpay द्वारे कधीही अपग्रेड किंवा नूतनीकरण करा.',
+      pricingMonthly: 'मासिक',
+      pricingYearly: 'वार्षिक',
+      pricingLoading: 'सबस्क्रिप्शन प्लॅन्स लोड होत आहेत...',
+      pricingEmpty: 'सबस्क्रिप्शन प्लॅन्स सध्या कॉन्फिगर केले जात आहेत. मोफत ट्रायल सुरू करण्यासाठी साइन अप करा!',
+      pricingTrialTag: '{days} दिवस ट्रायल प्लॅन',
+      pricingPerYear: '/वर्ष',
+      pricingPerMonth: '/महिना',
+      pricingUpToFarmers: '{count} शेतकऱ्यांपर्यंत',
+      pricingAiIncluded: 'AI व्हॉइस आणि अ‍ॅनालिटिक्स असिस्टंट समाविष्ट',
+      pricingCoreTools: 'मुख्य डेअरी आणि बिलिंग टूल्स',
+      pricingGoToDashboard: 'डॅशबोर्डवर जा',
+      pricingStartTrial: '{days}-दिवसांची मोफत ट्रायल सुरू करा',
     },
     auth: {
       signInTitle: 'लॅक्टोफ्लो मध्ये साइन इन करा',

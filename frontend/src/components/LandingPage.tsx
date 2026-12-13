@@ -662,14 +662,16 @@ export default function LandingPage() {
             {trialSettings && (
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#0052cc] text-xs font-bold">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Start with a {trialSettings.defaultTrialDays}-day free trial — no card required</span>
+                <span>
+                  {t('landing', 'pricingTrialBadge').replace('{days}', String(trialSettings.defaultTrialDays))}
+                </span>
               </div>
             )}
             <h2 className="text-3xl font-display font-bold text-[#091e42]">
-              Simple, Transparent Plans for Every Dairy
+              {t('landing', 'pricingTitle')}
             </h2>
             <p className="text-sm text-[#505f79] font-medium">
-              Plans and trial periods are synced live with our platform configuration. Upgrade or renew anytime via Razorpay.
+              {t('landing', 'pricingSubtitle')}
             </p>
 
             <div className="pt-2 flex justify-center">
@@ -683,7 +685,7 @@ export default function LandingPage() {
                       : 'text-[#505f79] hover:text-[#091e42]'
                   }`}
                 >
-                  Monthly
+                  {t('landing', 'pricingMonthly')}
                 </button>
                 <button
                   type="button"
@@ -694,7 +696,7 @@ export default function LandingPage() {
                       : 'text-[#505f79] hover:text-[#091e42]'
                   }`}
                 >
-                  Yearly
+                  {t('landing', 'pricingYearly')}
                 </button>
               </div>
             </div>
@@ -703,11 +705,11 @@ export default function LandingPage() {
           {plansLoading ? (
             <div className="py-12 flex items-center justify-center gap-2 text-sm text-[#505f79]">
               <Loader2 className="w-5 h-5 animate-spin text-[#0052cc]" />
-              <span>Loading subscription plans...</span>
+              <span>{t('landing', 'pricingLoading')}</span>
             </div>
           ) : plans.length === 0 ? (
             <div className="text-center py-10 text-sm text-[#505f79] bg-[#fafbfc] border border-[#dfe1e6] rounded-2xl">
-              Subscription plans are currently being configured. Sign up to start your free trial!
+              {t('landing', 'pricingEmpty')}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -735,7 +737,10 @@ export default function LandingPage() {
                         </div>
                         {isDefaultTrial && (
                           <span className="px-2.5 py-0.5 rounded-full bg-[#0052cc] text-white text-[10px] font-bold uppercase tracking-wider">
-                            {trialSettings?.defaultTrialDays}d Trial Plan
+                            {t('landing', 'pricingTrialTag').replace(
+                              '{days}',
+                              String(trialSettings?.defaultTrialDays ?? 15)
+                            )}
                           </span>
                         )}
                       </div>
@@ -749,18 +754,25 @@ export default function LandingPage() {
                           ₹{price.toLocaleString('en-IN')}
                         </span>
                         <span className="text-xs text-[#505f79] font-semibold">
-                          /{billingCycle === 'YEARLY' ? 'year' : 'month'}
+                          {billingCycle === 'YEARLY' ? t('landing', 'pricingPerYear') : t('landing', 'pricingPerMonth')}
                         </span>
                       </div>
 
                       <div className="border-t border-[#dfe1e6]/70 pt-4 space-y-2 text-xs text-[#172b4d]">
                         <div className="flex items-center gap-2 font-semibold">
                           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                          <span>Up to {plan.maxFarmers.toLocaleString('en-IN')} farmers</span>
+                          <span>
+                            {t('landing', 'pricingUpToFarmers').replace(
+                              '{count}',
+                              plan.maxFarmers.toLocaleString('en-IN')
+                            )}
+                          </span>
                         </div>
                         <div className="flex items-center gap-2 font-semibold">
                           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                          <span>{plan.aiEnabled ? 'AI Voice & Analytics Assistant Included' : 'Core Dairy & Billing Tools'}</span>
+                          <span>
+                            {plan.aiEnabled ? t('landing', 'pricingAiIncluded') : t('landing', 'pricingCoreTools')}
+                          </span>
                         </div>
                         {Array.isArray(plan.features) &&
                           plan.features.map((feat, idx) => (
@@ -781,7 +793,12 @@ export default function LandingPage() {
                           : 'bg-[#f4f5f7] hover:bg-[#ebecf0] text-[#091e42]'
                       }`}
                     >
-                      {user ? 'Go to Dashboard' : `Start ${trialSettings?.defaultTrialDays ?? 15}-Day Free Trial`}
+                      {user
+                        ? t('landing', 'pricingGoToDashboard')
+                        : t('landing', 'pricingStartTrial').replace(
+                            '{days}',
+                            String(trialSettings?.defaultTrialDays ?? 15)
+                          )}
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
