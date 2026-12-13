@@ -1,0 +1,350 @@
+import {
+  DairyAccountStatus,
+  SubscriptionBillingCycle,
+  SubscriptionPaymentStatus,
+  SubscriptionStatus,
+  SuperAdminRole,
+} from "@prisma/client";
+import { Router, Request, Response } from "express";
+import { prisma } from "../../db/index.js";
+import { cache } from "../../services/cache.service.js";
+import ApiError from "../../utils/ApiError.js";
+import ApiResponse from "../../utils/ApiResponse.js";
+import asyncHandler from "../../utils/asyncHandler.js";
+import { cacheKeys } from "../../utils/cacheKeys.js";
+import {
+  requireSuperAdminRoles,
+  superAdminAuthMiddleware,
+} from "./superAdmin.auth.middleware.js";
+import {
+  listDairiesQuerySchema,
+  renewSubscriptionSchema,
+  updateDairySchema,
+} from "./superAdmin.validation.js";
+
+const router = Router();
+
+router.use(superAdminAuthMiddleware);
+
+router.get(
+  "/",
+  asyncHandler(async (req: Request, res: Response) => {
+    const parsed = listDairiesQuerySchema.safeParse(req.query);
+    if (!parsed.success) {
+      throw new ApiError(400, parsed.error.issues[0]?.message || "Invalid query parameters");
+    }
+
+    const { page, limit, search, accountStatus, planId } = parsed.data;
+    const where: any = {};
+
+    if (accountStatus) {
+      where.accountStatus = accountStatus;
+    }
+
+    if (search) {
+      where.OR = [
+        { dairyName: { contains: search, mode: "insensitive" } },
+        { ownerName: { contains: search, mode: "insensitive" } },
+        { mobile: { contains: search, mode: "insensitive" } },
+        { district: { contains: search, mode: "insensitive" } },
+        { village: { contains: search, mode: "insensitive" } },
+      ];
+    }
+
+    if (planId) {
+      where.subscriptions = {
+        some: {
+          planId,
+          status: { in: [SubscriptionStatus.ACTIVE, SubscriptionStatus.TRIAL] },
+        },
+      };
+    }
+
+    const [total, dairies] = await Promise.all([
+      prisma.admin.count({ where }),
+      prisma.admin.findMany({
+        where,
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          ownerName: true,
+          mobile: true,
+          dairyName: true,
+          village: true,
+          taluka: true,
+          district: true,
+          state: true,
+          collectionType: true,
+          milkType: true,
+          paymentPeriod: true,
+          accountStatus: true,
+          statusReason: true,
+          createdAt: true,
+          _count: {
+            select: {
+              customers: true,
+              rateCharts: true,
+              billSettlements: true,
+            },
+          },
+          subscriptions: {
+            orderBy: { endDate: "desc" },
+            take: 1,
+            include: {
+              plan: {
+                select: { id: true, name: true, code: true, priceMonthly: true, priceYearly: true },
+              },
+            },
+          },
+        },
+      }),
+    ]);
+
+    res.status(200).json(
+      new ApiResponse(200, "Dairies fetched", {
+        dairies,
+        pagination: {
+          total,
+          page,
+          limit,
+          totalPages: Math.max(1, Math.ceil(total / limit)),
+        },
+      })
+    );
+  })
+);
+
+router.get(
+  "/:id",
+  asyncHandler(async (req: Request, res: Response) => {
+    const id = String(req.params.id);
+    const dairy = await prisma.admin.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        ownerName: true,
+        mobile: true,
+        dairyName: true,
+        village: true,
+        taluka: true,
+        district: true,
+        state: true,
+        collectionType: true,
+        milkType: true,
+        collectionShift: true,
+        paymentPeriod: true,
+        accountStatus: true,
+        statusReason: true,
+        createdAt: true,
+        updatedAt: true,
+        _count: {
+          select: {
+            customers: true,
+            rateCharts: true,
+            billSettlements: true,
+            foodSales: true,
+            advances: true,
+          },
+        },
+        subscriptions: {
+          orderBy: { createdAt: "desc" },
+          include: {
+            plan: true,
+          },
+        },
+        subscriptionPayments: {
+          orderBy: { paidAt: "desc" },
+          take: 20,
+          include: {
+            recordedBy: {
+              select: { id: true, name: true, email: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!dairy) {
+      throw new ApiError(404, "Registered dairy not found", { code: "DAIRY_NOT_FOUND" });
+    }
+
+    res.status(200).json(new ApiResponse(200, "Dairy details fetched", { dairy }));
+  })
+);
+
+router.patch(
+  "/:id",
+  requireSuperAdminRoles(SuperAdminRole.SUPER_ADMIN),
+  asyncHandler(async (req: Request, res: Response) => {
+    const id = String(req.params.id);
+    const parsed = updateDairySchema.safeParse(req.body);
+    if (!parsed.success) {
+      throw new ApiError(400, parsed.error.issues[0]?.message || "Invalid dairy update payload");
+    }
+
+    const existing = await prisma.admin.findUnique({
+      where: { id },
+      select: { id: true, accountStatus: true, mobile: true },
+    });
+    if (!existing) {
+      throw new ApiError(404, "Registered dairy not found", { code: "DAIRY_NOT_FOUND" });
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const dairy = await tx.admin.update({
+        where: { id },
+        data: parsed.data,
+        select: {
+          id: true,
+          ownerName: true,
+          mobile: true,
+          dairyName: true,
+          village: true,
+          taluka: true,
+          district: true,
+          state: true,
+          accountStatus: true,
+          statusReason: true,
+          updatedAt: true,
+        },
+      });
+
+      await tx.superAdminAuditLog.create({
+        data: {
+          superAdminId: req.superAdmin!.id,
+          action: "UPDATE_DAIRY",
+          targetType: "Admin",
+          targetId: id,
+          details: parsed.data as any,
+          ipAddress: req.ip,
+        },
+      });
+
+      return dairy;
+    });
+
+    await Promise.all([
+      cache.del(cacheKeys.adminSession(id)),
+      cache.del(cacheKeys.adminByMobile(existing.mobile)),
+    ]);
+
+    res.status(200).json(new ApiResponse(200, "Dairy updated successfully", { dairy: updated }));
+  })
+);
+
+router.post(
+  "/:id/subscriptions/renew",
+  requireSuperAdminRoles(SuperAdminRole.SUPER_ADMIN, SuperAdminRole.BILLING_ADMIN),
+  asyncHandler(async (req: Request, res: Response) => {
+    const adminId = String(req.params.id);
+    const parsed = renewSubscriptionSchema.safeParse(req.body);
+    if (!parsed.success) {
+      throw new ApiError(400, parsed.error.issues[0]?.message || "Invalid renewal payload");
+    }
+
+    const [dairy, plan] = await Promise.all([
+      prisma.admin.findUnique({ where: { id: adminId }, select: { id: true, mobile: true } }),
+      prisma.subscriptionPlan.findUnique({ where: { id: parsed.data.planId } }),
+    ]);
+
+    if (!dairy) {
+      throw new ApiError(404, "Registered dairy not found", { code: "DAIRY_NOT_FOUND" });
+    }
+    if (!plan) {
+      throw new ApiError(404, "Subscription plan not found", { code: "PLAN_NOT_FOUND" });
+    }
+
+    const months =
+      parsed.data.durationMonths ??
+      (parsed.data.billingCycle === SubscriptionBillingCycle.YEARLY ? 12 : 1);
+
+    const defaultAmount =
+      parsed.data.billingCycle === SubscriptionBillingCycle.YEARLY
+        ? Number(plan.priceYearly)
+        : Number(plan.priceMonthly) * months;
+    const paymentAmount = parsed.data.amount ?? defaultAmount;
+
+    const now = new Date();
+    const endDate = new Date(now);
+    endDate.setMonth(endDate.getMonth() + months);
+
+    const result = await prisma.$transaction(async (tx) => {
+      await tx.dairySubscription.updateMany({
+        where: {
+          adminId,
+          status: { in: [SubscriptionStatus.ACTIVE, SubscriptionStatus.TRIAL] },
+        },
+        data: { status: SubscriptionStatus.EXPIRED },
+      });
+
+      const subscription = await tx.dairySubscription.create({
+        data: {
+          adminId,
+          planId: plan.id,
+          status: SubscriptionStatus.ACTIVE,
+          billingCycle: parsed.data.billingCycle,
+          startDate: now,
+          endDate,
+          autoRenew: parsed.data.autoRenew ?? false,
+          notes: parsed.data.notes,
+        },
+        include: { plan: true },
+      });
+
+      await tx.admin.update({
+        where: { id: adminId },
+        data: {
+          accountStatus: DairyAccountStatus.ACTIVE,
+          statusReason: null,
+        },
+      });
+
+      let payment = null;
+      if (paymentAmount > 0) {
+        payment = await tx.subscriptionPayment.create({
+          data: {
+            subscriptionId: subscription.id,
+            adminId,
+            amount: paymentAmount,
+            paymentMethod: parsed.data.paymentMethod,
+            referenceNo: parsed.data.referenceNo,
+            status: SubscriptionPaymentStatus.PAID,
+            paidAt: now,
+            notes: parsed.data.notes || `Subscription renewed (${plan.name})`,
+            recordedById: req.superAdmin!.id,
+          },
+        });
+      }
+
+      await tx.superAdminAuditLog.create({
+        data: {
+          superAdminId: req.superAdmin!.id,
+          action: "RENEW_SUBSCRIPTION",
+          targetType: "DairySubscription",
+          targetId: subscription.id,
+          details: {
+            adminId,
+            planCode: plan.code,
+            billingCycle: parsed.data.billingCycle,
+            months,
+            amount: paymentAmount,
+          },
+          ipAddress: req.ip,
+        },
+      });
+
+      return { subscription, payment };
+    });
+
+    await Promise.all([
+      cache.del(cacheKeys.adminSession(adminId)),
+      cache.del(cacheKeys.adminByMobile(dairy.mobile)),
+    ]);
+
+    res.status(200).json(new ApiResponse(200, "Subscription renewed successfully", result));
+  })
+);
+
+export default router;

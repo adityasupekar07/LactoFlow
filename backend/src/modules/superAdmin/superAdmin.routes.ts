@@ -1,8 +1,16 @@
 import { Router } from "express";
 import superAdminAuthRoutes from "./superAdmin.auth.routes.js";
+import superAdminDairiesRoutes from "./superAdmin.dairies.routes.js";
+import superAdminPaymentsRoutes from "./superAdmin.payments.routes.js";
+import superAdminPlansRoutes from "./superAdmin.plans.routes.js";
+import superAdminTeamRoutes from "./superAdmin.team.routes.js";
 
 const router = Router();
 
 router.use("/auth", superAdminAuthRoutes);
+router.use("/dairies", superAdminDairiesRoutes);
+router.use("/plans", superAdminPlansRoutes);
+router.use("/payments", superAdminPaymentsRoutes);
+router.use("/team", superAdminTeamRoutes);
 
 export default router;
