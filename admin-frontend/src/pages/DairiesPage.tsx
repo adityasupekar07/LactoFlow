@@ -9,9 +9,11 @@ import {
   Loader2,
   X,
   Building2,
+  Eye,
 } from 'lucide-react';
 import { adminApi, unwrapData } from '../api/client';
 import { useSuperAdminAuthStore } from '../store/useSuperAdminAuthStore';
+import { DairyDetailView } from './DairyDetailView';
 import type {
   DairyAccountStatus,
   RegisteredDairy,
@@ -28,6 +30,7 @@ export function DairiesPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<DairyAccountStatus | ''>('');
+  const [selectedDairyId, setSelectedDairyId] = useState<string | null>(null);
   const [banner, setBanner] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const [editDairy, setEditDairy] = useState<RegisteredDairy | null>(null);
@@ -96,6 +99,7 @@ export function DairiesPage() {
       adminApi.patch(`/dairies/${id}`, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['super-admin', 'dairies'] });
+      queryClient.invalidateQueries({ queryKey: ['super-admin', 'dairy-detail'] });
       queryClient.invalidateQueries({ queryKey: ['super-admin', 'analytics'] });
     },
   });
@@ -105,6 +109,7 @@ export function DairiesPage() {
       adminApi.post(`/dairies/${id}/subscriptions/renew`, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['super-admin', 'dairies'] });
+      queryClient.invalidateQueries({ queryKey: ['super-admin', 'dairy-detail'] });
       queryClient.invalidateQueries({ queryKey: ['super-admin', 'payments'] });
       queryClient.invalidateQueries({ queryKey: ['super-admin', 'analytics'] });
     },
@@ -213,6 +218,19 @@ export function DairiesPage() {
       )}
 
       {/* Search & Filter Bar */}
+      {selectedDairyId ? (
+        <DairyDetailView
+          dairyId={selectedDairyId}
+          onBack={() => setSelectedDairyId(null)}
+          onEdit={(d) => openEditModal(d)}
+          onRenew={(d) => openRenewModal(d)}
+          onChangeStatus={(d, nextStatus) => {
+            setStatusModal({ dairy: d, nextStatus });
+            setStatusReason(d.statusReason || '');
+          }}
+        />
+      ) : (
+        <>
       <div className="bg-white rounded-xl border border-gray-200 p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div className="relative flex-1 max-w-md">
           <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -331,6 +349,13 @@ export function DairiesPage() {
                         </span>
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedDairyId(d.id)}
+                          className="px-2.5 py-1 rounded-lg bg-[#091e42] hover:bg-[#172b4d] text-white font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Eye className="w-3 h-3" /> Details
+                        </button>
                         {isSuperAdmin && (
                           <button
                             type="button"
@@ -411,6 +436,8 @@ export function DairiesPage() {
           </div>
         )}
       </div>
+        </>
+      )}
 
       {/* Edit Dairy / Owner Modal */}
       {editDairy && (

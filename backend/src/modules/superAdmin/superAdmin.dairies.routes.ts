@@ -126,57 +126,78 @@ router.get(
   "/:id",
   asyncHandler(async (req: Request, res: Response) => {
     const id = String(req.params.id);
-    const dairy = await prisma.admin.findUnique({
-      where: { id },
-      select: {
-        id: true,
-        ownerName: true,
-        mobile: true,
-        dairyName: true,
-        village: true,
-        taluka: true,
-        district: true,
-        state: true,
-        collectionType: true,
-        milkType: true,
-        collectionShift: true,
-        paymentPeriod: true,
-        accountStatus: true,
-        statusReason: true,
-        createdAt: true,
-        updatedAt: true,
-        _count: {
-          select: {
-            customers: true,
-            rateCharts: true,
-            billSettlements: true,
-            foodSales: true,
-            advances: true,
+    const [dairy, milkAgg] = await Promise.all([
+      prisma.admin.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          ownerName: true,
+          mobile: true,
+          dairyName: true,
+          village: true,
+          taluka: true,
+          district: true,
+          state: true,
+          collectionType: true,
+          milkType: true,
+          collectionShift: true,
+          paymentPeriod: true,
+          accountStatus: true,
+          statusReason: true,
+          createdAt: true,
+          updatedAt: true,
+          _count: {
+            select: {
+              customers: true,
+              rateCharts: true,
+              billSettlements: true,
+              foodSales: true,
+              advances: true,
+            },
           },
-        },
-        subscriptions: {
-          orderBy: { createdAt: "desc" },
-          include: {
-            plan: true,
+          subscriptions: {
+            orderBy: { createdAt: "desc" },
+            include: {
+              plan: true,
+            },
           },
-        },
-        subscriptionPayments: {
-          orderBy: { paidAt: "desc" },
-          take: 20,
-          include: {
-            recordedBy: {
-              select: { id: true, name: true, email: true },
+          subscriptionPayments: {
+            orderBy: { paidAt: "desc" },
+            take: 25,
+            include: {
+              recordedBy: {
+                select: { id: true, name: true, email: true },
+              },
             },
           },
         },
-      },
-    });
+      }),
+      prisma.milkEntry.aggregate({
+        where: { customer: { adminId: id }, isReversed: false },
+        _sum: { quantity: true, totalAmount: true },
+        _count: { _all: true },
+      }),
+    ]);
 
     if (!dairy) {
       throw new ApiError(404, "Registered dairy not found", { code: "DAIRY_NOT_FOUND" });
     }
 
-    res.status(200).json(new ApiResponse(200, "Dairy details fetched", { dairy }));
+    const daysRemaining = calculateDaysRemaining(dairy.subscriptions?.[0]?.endDate);
+
+    res.status(200).json(
+      new ApiResponse(200, "Dairy details fetched", {
+        dairy: {
+          ...dairy,
+          daysRemaining,
+          milkStats: {
+            totalEntries: milkAgg._count._all,
+            totalLitres: Number(milkAgg._sum.quantity || 0),
+            totalAmount: Number(milkAgg._sum.totalAmount || 0),
+          },
+        },
+      })
+    );
   })
 );
 
