@@ -2,6 +2,7 @@ import { prisma } from "../../db/index.js";
 import ApiError from "../../utils/ApiError.js";
 import { cacheInvalidation } from "../../services/cacheInvalidation.service.js";
 import { buildPaginationMeta, type PaginationQuery } from "../../utils/pagination.js";
+import { getEffectiveSubscription } from "../subscription/subscription.service.js";
 
 /**
  * =====================================================
@@ -10,6 +11,22 @@ import { buildPaginationMeta, type PaginationQuery } from "../../utils/paginatio
  */
 
 export const addCustomer = async (data: any) => {
+  const [subStatus, currentFarmerCount] = await Promise.all([
+    getEffectiveSubscription(data.adminId),
+    prisma.customer.count({ where: { adminId: data.adminId } }),
+  ]);
+
+  const maxFarmers = subStatus.plan?.maxFarmers;
+  if (typeof maxFarmers === "number" && maxFarmers > 0 && currentFarmerCount >= maxFarmers) {
+    throw new ApiError(
+      403,
+      `Farmer limit reached for your ${subStatus.plan?.name || "current"} plan (maximum ${maxFarmers} farmers). Please upgrade your subscription plan to add more farmers.`,
+      {
+        code: "PLAN_FARMER_LIMIT_REACHED",
+      }
+    );
+  }
+
   const rawCode = data.customerCode ?? data.code;
   const rawName = data.fullName ?? data.name ?? "";
   const codeNum = typeof rawCode === "number" ? rawCode : parseInt(String(rawCode), 10);
