@@ -1,15 +1,23 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Plus,
   Download,
   Search,
   AlertTriangle,
   CheckCircle,
+  Table2,
+  Loader2,
+  FileSpreadsheet,
 } from 'lucide-react';
-import { useRateChartsQuery, useRateChartMutations } from './rateChart.queries';
+import {
+  useRateChartsQuery,
+  useRateChartDetailQuery,
+  useRateChartMutations,
+} from './rateChart.queries';
 import { useTranslation } from '../../store';
 import { rateChartApi } from './rateChart.api';
 import { RateChartTable } from './components/RateChartTable';
+import { MatrixGridPreview } from './components/MatrixGridPreview';
 import { CreateRateChartModal } from './components/CreateRateChartModal';
 import { PAGE_SIZE_OPTIONS, getResponsivePageSize } from '../../components/PaginationControls';
 import { ExcelMatrixImportModal } from './components/ExcelMatrixImportModal';
@@ -55,6 +63,7 @@ export const RateChartModule: React.FC = () => {
 
   // Alerts
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [selectedPreviewChartId, setSelectedPreviewChartId] = useState<string>('');
 
   // Queries & Mutations
   const { data, isLoading, isError, error: queryError, refetch } = useRateChartsQuery({
@@ -65,6 +74,23 @@ export const RateChartModule: React.FC = () => {
     method: filterMethod || undefined,
     status: filterStatus || undefined,
   });
+
+  const chartsList = data?.charts || [];
+  const inlinePreviewChart = useMemo(() => {
+    if (chartsList.length === 0) return null;
+    if (selectedPreviewChartId) {
+      const found = chartsList.find((c) => c.id === selectedPreviewChartId);
+      if (found) return found;
+    }
+    return chartsList.find((c) => c.status === 'ACTIVE') || chartsList[0];
+  }, [chartsList, selectedPreviewChartId]);
+
+  const {
+    data: inlinePreviewDetail,
+    isLoading: isInlinePreviewLoading,
+    error: inlinePreviewError,
+  } = useRateChartDetailQuery(inlinePreviewChart?.id);
+  const inlinePreviewCells = inlinePreviewDetail?.cells || [];
 
   const { activateChart, deactivateChart, deleteChart } = useRateChartMutations();
 
@@ -343,6 +369,85 @@ export const RateChartModule: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Inline Complete Rate Chart Matrix Preview */}
+      {chartsList.length > 0 && (
+        <div className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
+          <div className="px-5 py-4 border-b border-gray-200 bg-gray-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-[#deebff] text-[#0052cc] flex items-center justify-center shrink-0">
+                <Table2 className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-sm font-extrabold text-[#091e42] uppercase tracking-wider">
+                  Complete Rate Chart Preview
+                </h3>
+                {inlinePreviewChart && (
+                  <p className="text-xs text-gray-500">
+                    {inlinePreviewChart.name} · {inlinePreviewChart.milkType} ·{' '}
+                    {inlinePreviewChart.method === 'RATE_TABLE' ? 'FAT/SNF Table' : 'Base + Differential'}
+                    {inlinePreviewCells.length > 0 ? ` · ${inlinePreviewCells.length} cells` : ''}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <label htmlFor="inline-rate-chart-select" className="text-xs font-semibold text-gray-500">
+                Chart:
+              </label>
+              <select
+                id="inline-rate-chart-select"
+                value={inlinePreviewChart?.id || ''}
+                onChange={(e) => setSelectedPreviewChartId(e.target.value)}
+                className="px-3 py-1.5 border border-gray-200 rounded-lg bg-white text-xs font-semibold text-[#091e42] focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                {chartsList.map((chart) => (
+                  <option key={chart.id} value={chart.id}>
+                    {chart.name} ({chart.milkType} · {chart.status})
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="p-4">
+            {isInlinePreviewLoading && (
+              <div className="py-12 flex flex-col items-center justify-center gap-2.5 text-gray-500 text-xs">
+                <Loader2 className="w-6 h-6 animate-spin text-[#0052cc]" />
+                <span className="font-semibold">Loading complete rate chart matrix...</span>
+              </div>
+            )}
+
+            {inlinePreviewError && (
+              <div className="p-4 bg-red-50 border border-red-200 text-red-800 text-xs rounded-xl flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-red-600" />
+                <span>{(inlinePreviewError as any)?.message || 'Failed to load rate chart matrix.'}</span>
+              </div>
+            )}
+
+            {!isInlinePreviewLoading && !inlinePreviewError && inlinePreviewCells.length === 0 && (
+              <div className="py-10 text-center text-gray-500 space-y-1.5 border border-dashed border-gray-300 rounded-xl bg-gray-50/50">
+                <FileSpreadsheet className="w-8 h-8 mx-auto text-gray-300" />
+                <p className="text-sm font-bold text-gray-700">No Rate Matrix Available</p>
+                <p className="text-xs text-gray-500">
+                  {inlinePreviewChart?.method === 'RATE_TABLE'
+                    ? 'Upload an Excel rate matrix to this chart to preview all FAT/SNF rates.'
+                    : 'This chart uses Base + Differential formula calculation.'}
+                </p>
+              </div>
+            )}
+
+            {!isInlinePreviewLoading && !inlinePreviewError && inlinePreviewCells.length > 0 && inlinePreviewChart && (
+              <MatrixGridPreview
+                cells={inlinePreviewCells}
+                milkType={inlinePreviewChart.milkType}
+                chartName={inlinePreviewChart.name}
+              />
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Modals */}
       <CreateRateChartModal
