@@ -10,6 +10,7 @@ import foodSaleRoutes from "../modules/foodSales/foodSale.routes.js";
 import advanceRoutes from "../modules/Advance/advance.routes.js";
 import billingRoutes from "../modules/billing/routes/billing.routes.js";
 import rateChartRoutes from "../modules/rateChart/chart.routes.js";
+import superAdminRoutes from "../modules/superAdmin/superAdmin.routes.js";
 
 const router = Router();
 
@@ -68,6 +69,11 @@ router.use(
 router.use(
     "/rate-charts",
     rateChartRoutes
+);
+
+router.use(
+    "/super-admin",
+    superAdminRoutes
 );
 
 export default router;
