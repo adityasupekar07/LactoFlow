@@ -27,6 +27,8 @@ export interface DairySubscriptionStatus {
   isExpired: boolean;
   isSuspended: boolean;
   isRestricted: boolean;
+  supportPhone?: string;
+  supportEmail?: string;
   plan?: {
     id: string;
     name: string;

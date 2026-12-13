@@ -61,6 +61,9 @@ import {
   Package,
   Sparkles,
   CreditCard,
+  Phone,
+  Mail,
+  Send,
 } from 'lucide-react';
 
 const formatAutoDecimal = (raw: string, prev: string): string => {
@@ -152,6 +155,11 @@ export default function Dashboard() {
   // Internal routing in Dashboard
   const [dbTab, setDbTab] = useState<'overview' | 'milk' | 'rates' | 'farmers' | 'feed' | 'billing' | 'advances' | 'assistant' | 'subscription' | 'settings'>('overview');
   const [subscriptionStatus, setSubscriptionStatus] = useState<DairySubscriptionStatus | null>(null);
+  const [accessPopupDismissed, setAccessPopupDismissed] = useState(false);
+  const [accessRequestMessage, setAccessRequestMessage] = useState('');
+  const [accessRequestSending, setAccessRequestSending] = useState(false);
+  const [accessRequestSent, setAccessRequestSent] = useState(false);
+  const [accessRequestError, setAccessRequestError] = useState<string | null>(null);
 
   const fetchSubscriptionStatus = async () => {
     try {
@@ -159,6 +167,22 @@ export default function Dashboard() {
       setSubscriptionStatus(data);
     } catch {
       // ignore initial fetch failure
+    }
+  };
+
+  const handleSubmitAccessRequest = async () => {
+    setAccessRequestError(null);
+    setAccessRequestSending(true);
+    try {
+      await request('/subscription/request-access', 'POST', {
+        message: accessRequestMessage.trim() || undefined,
+      });
+      setAccessRequestSent(true);
+      setAccessRequestMessage('');
+    } catch (err: any) {
+      setAccessRequestError(err?.message || 'Failed to send access request');
+    } finally {
+      setAccessRequestSending(false);
     }
   };
 
@@ -1347,7 +1371,88 @@ export default function Dashboard() {
           </div>
         )}
 
-        {subscriptionStatus?.isExpired ? (
+        {subscriptionStatus?.isSuspended ? (
+          <div className="max-w-xl mx-auto my-8 bg-white rounded-2xl border border-red-200 p-6 sm:p-8 shadow-sm space-y-5">
+            <div className="flex items-start gap-3">
+              <div className="w-11 h-11 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                <Lock className="w-6 h-6" />
+              </div>
+              <div>
+                <h2 className="text-lg font-extrabold text-red-900">Dairy Account Suspended</h2>
+                <p className="text-xs text-red-700 mt-1">
+                  {subscriptionStatus.statusReason ||
+                    'Your dairy account has been suspended by the platform administrator. Operations are restricted until access is restored.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-xs">
+              <div className="font-bold text-[#091e42] uppercase tracking-wider text-[10px]">
+                Contact Support
+              </div>
+              <div className="flex flex-wrap items-center gap-4">
+                <a
+                  href={`tel:${subscriptionStatus.supportPhone || '+919021826895'}`}
+                  className="inline-flex items-center gap-1.5 font-bold text-[#0052cc] hover:underline"
+                >
+                  <Phone className="w-3.5 h-3.5" />
+                  {subscriptionStatus.supportPhone || '+91 90218 26895'}
+                </a>
+                <a
+                  href={`mailto:${subscriptionStatus.supportEmail || 'support@lactoflow.in'}`}
+                  className="inline-flex items-center gap-1.5 font-semibold text-gray-700 hover:underline"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  {subscriptionStatus.supportEmail || 'support@lactoflow.in'}
+                </a>
+              </div>
+            </div>
+
+            {accessRequestSent ? (
+              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 flex items-center gap-2">
+                <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>Your access request has been sent to the administrator.</span>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                <label className="block text-xs font-bold text-[#091e42]">
+                  Request Access Restoration
+                </label>
+                <textarea
+                  rows={3}
+                  value={accessRequestMessage}
+                  onChange={(e) => setAccessRequestMessage(e.target.value)}
+                  placeholder="Write a brief note to support (e.g., payment reference or reason for reactivation)..."
+                  className="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0052cc]"
+                />
+                {accessRequestError && (
+                  <p className="text-xs text-red-600 font-semibold">{accessRequestError}</p>
+                )}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={accessRequestSending}
+                    onClick={() => void handleSubmitAccessRequest()}
+                    className="px-4 py-2.5 rounded-xl bg-[#0052cc] hover:bg-[#0747a6] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    {accessRequestSending ? 'Sending Request...' : 'Request Access'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      logout();
+                      setView('landing');
+                    }}
+                    className="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold cursor-pointer"
+                  >
+                    Log Out
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : subscriptionStatus?.isExpired ? (
           <SubscriptionPanel
             isPaywall
             onActivated={() => {
@@ -3918,7 +4023,7 @@ export default function Dashboard() {
       {/* ══════════════════════════════════════════════════════════════
           FLOATING ASK AI ASSISTANT BUTTON (ALL DASHBOARD SECTIONS)
       ══════════════════════════════════════════════════════════════ */}
-      {dbTab !== 'assistant' && (
+      {dbTab !== 'assistant' && !subscriptionStatus?.isSuspended && !subscriptionStatus?.isExpired && (
         <button
           type="button"
           onClick={() => {
@@ -3937,6 +4042,121 @@ export default function Dashboard() {
       )}
 
     </div>
+
+    {/* Restricted Access Popup Modal (Suspended or Expired on Login) */}
+    {(subscriptionStatus?.isSuspended || subscriptionStatus?.isExpired) && !accessPopupDismissed && (
+      <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-red-200">
+          <div className="flex items-start justify-between gap-3 border-b border-gray-100 pb-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                <Lock className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-extrabold text-[#091e42]">
+                  {subscriptionStatus.isSuspended
+                    ? 'Account Suspended'
+                    : 'Free Trial / Subscription Expired'}
+                </h3>
+                <p className="text-[11px] text-red-700 font-semibold">
+                  Access to dairy operations is restricted
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setAccessPopupDismissed(true)}
+              className="text-gray-400 hover:text-gray-600 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <p className="text-xs text-gray-700 leading-relaxed">
+            {subscriptionStatus.statusReason ||
+              (subscriptionStatus.isSuspended
+                ? 'Your dairy account has been suspended by the administrator. Please contact support or request access below.'
+                : 'Your free trial or subscription period has expired. Please renew your plan or contact support to continue.')}
+          </p>
+
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5 text-xs">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-gray-500">
+              Contact Support
+            </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <a
+                href={`tel:${subscriptionStatus.supportPhone || '+919021826895'}`}
+                className="inline-flex items-center gap-1.5 font-bold text-[#0052cc] hover:underline"
+              >
+                <Phone className="w-3.5 h-3.5" />
+                {subscriptionStatus.supportPhone || '+91 90218 26895'}
+              </a>
+              <a
+                href={`mailto:${subscriptionStatus.supportEmail || 'support@lactoflow.in'}`}
+                className="inline-flex items-center gap-1.5 font-semibold text-gray-700 hover:underline"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                {subscriptionStatus.supportEmail || 'support@lactoflow.in'}
+              </a>
+            </div>
+          </div>
+
+          {accessRequestSent ? (
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 flex items-center gap-2">
+              <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>Access request submitted! Support will review your account shortly.</span>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <textarea
+                rows={2}
+                value={accessRequestMessage}
+                onChange={(e) => setAccessRequestMessage(e.target.value)}
+                placeholder="Optional message for support (e.g., request trial extension or reactivation)..."
+                className="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0052cc]"
+              />
+              {accessRequestError && (
+                <p className="text-xs text-red-600 font-semibold">{accessRequestError}</p>
+              )}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-gray-100">
+            {!accessRequestSent && (
+              <button
+                type="button"
+                disabled={accessRequestSending}
+                onClick={() => void handleSubmitAccessRequest()}
+                className="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              >
+                <Send className="w-3.5 h-3.5" />
+                {accessRequestSending ? 'Sending...' : 'Request Access'}
+              </button>
+            )}
+            {subscriptionStatus.isExpired && !subscriptionStatus.isSuspended ? (
+              <button
+                type="button"
+                onClick={() => setAccessPopupDismissed(true)}
+                className="px-4 py-2 rounded-xl bg-[#0052cc] hover:bg-[#0747a6] text-white text-xs font-bold cursor-pointer"
+              >
+                Renew / Pay Now
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  logout();
+                  setView('landing');
+                }}
+                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
+              >
+                Log Out
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    )}
   </div>
   );
 }

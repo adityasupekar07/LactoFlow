@@ -128,7 +128,13 @@ const authMiddleware = asyncHandler(
       await cache.set(sessionKey, admin, 300);
     }
 
-    if (admin.accountStatus === "SUSPENDED") {
+    const isSuspendedAllowedRoute =
+      req.originalUrl.startsWith("/api/v1/auth") ||
+      req.originalUrl.startsWith("/api/v1/subscription/status") ||
+      req.originalUrl.startsWith("/api/v1/subscription/plans") ||
+      req.originalUrl.startsWith("/api/v1/subscription/request-access");
+
+    if (admin.accountStatus === "SUSPENDED" && !isSuspendedAllowedRoute) {
       throw new ApiError(
         403,
         admin.statusReason || "Dairy account is suspended. Please contact support.",
@@ -144,6 +150,15 @@ const authMiddleware = asyncHandler(
 
     if (!isSubscriptionExempt) {
       const subStatus = await getEffectiveSubscription(admin.id);
+      if (subStatus.isSuspended) {
+        throw new ApiError(
+          403,
+          subStatus.statusReason || "Dairy account is suspended. Please contact support.",
+          {
+            code: "ACCOUNT_SUSPENDED",
+          }
+        );
+      }
       if (subStatus.isExpired) {
         throw new ApiError(
           403,
