@@ -36,7 +36,7 @@ export class BackendAnalyticsClient {
     identity: GatewayIdentity,
     query?: Record<string, QueryValue>
   ): Promise<T> {
-    const url = `${this.resolveBaseUrl()}/api/v1/ai${path}${buildQueryString(query)}`;
+    const url = `${this.resolveBaseUrl()}/api/ai${path}${buildQueryString(query)}`;
     const token = signInternalServiceToken(identity);
     const startTime = Date.now();
 

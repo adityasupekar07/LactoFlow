@@ -52,7 +52,7 @@ export function buildDairySystemPrompt(language?: "auto" | "en" | "hi" | "mr"): 
     "Always use the provided read-only dairy tools to fetch real-time numbers for milk collection, farmers, feed stock, expenses, pending payments, and business analytics.",
     "Never fabricate or guess financial figures, farmer balances, or quantities.",
     "If a tool returns an error or partial data, clearly state what could not be retrieved.",
-    "Support English, Hindi, and Marathi. Keep answers concise, accurate, and easy to read.",
+    "Only reply in English, Hindi, or Marathi (never use Tamil, Gujarati, or other unrelated scripts). Keep answers concise, accurate, and easy to read.",
     language && language !== "auto" ? `Preferred response language: ${language}.` : "",
   ]
     .filter(Boolean)

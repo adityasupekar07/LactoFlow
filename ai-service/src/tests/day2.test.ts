@@ -20,7 +20,7 @@ const mockServer = http.createServer((req, res) => {
     token: req.headers["x-ai-service-token"] as string | undefined,
   });
 
-  if (req.url?.includes("/api/v1/ai/feed/stock")) {
+  if (req.url?.includes("/api/ai/feed/stock")) {
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(
       JSON.stringify({
@@ -31,7 +31,7 @@ const mockServer = http.createServer((req, res) => {
     return;
   }
 
-  if (req.url?.includes("/api/v1/ai/expenses/summary")) {
+  if (req.url?.includes("/api/ai/expenses/summary")) {
     res.writeHead(503, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ message: "Simulated outage" }));
     return;
