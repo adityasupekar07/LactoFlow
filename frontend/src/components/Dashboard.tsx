@@ -740,7 +740,7 @@ export default function Dashboard() {
     { id: 'advances', label: t('dashboard', 'navAdvances'), icon: HandCoins },
     { id: 'billing', label: t('dashboard', 'navBilling'), icon: Coins },
     { id: 'assistant', label: t('settings', 'navAssistant'), icon: Sparkles },
-    { id: 'subscription', label: 'Subscription & Plans', icon: CreditCard },
+    { id: 'subscription', label: t('subscription', 'tabTitle'), icon: CreditCard },
     { id: 'settings', label: t('dashboard', 'navSettings'), icon: Settings },
   ];
 
@@ -1333,7 +1333,7 @@ export default function Dashboard() {
                 {dbTab === 'advances' && t('dashboard', 'navAdvances')}
                 {dbTab === 'billing' && t('dashboard', 'navBilling')}
                 {dbTab === 'assistant' && t('settings', 'navAssistant')}
-                {dbTab === 'subscription' && 'Subscription & Plans'}
+                {dbTab === 'subscription' && t('subscription', 'tabTitle')}
                 {dbTab === 'settings' && t('dashboard', 'navSettings')}
               </h2>
               <p className="text-xs text-gray-500 mt-0.5">
@@ -1358,15 +1358,16 @@ export default function Dashboard() {
         {subscriptionStatus?.isTrial && !subscriptionStatus.isExpired && (
           <div className="mb-5 px-4 py-3 rounded-xl bg-blue-50 border border-blue-200 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="text-[#0747a6] font-semibold">
-              Free Trial Active ({subscriptionStatus.plan?.name || 'Trial'}):{' '}
-              <strong>{subscriptionStatus.daysRemaining} days remaining</strong>. Subscribe anytime before expiry to avoid interruption.
+              {t('subscription', 'trialBanner')
+                .replace('{plan}', subscriptionStatus.plan?.name || 'Trial')
+                .replace('{days}', String(subscriptionStatus.daysRemaining))}
             </div>
             <button
               type="button"
               onClick={() => setDbTab('subscription')}
               className="px-3 py-1.5 rounded-lg bg-[#0052cc] hover:bg-[#0747a6] text-white font-bold cursor-pointer"
             >
-              Upgrade Plan
+              {t('subscription', 'upgradePlan')}
             </button>
           </div>
         )}

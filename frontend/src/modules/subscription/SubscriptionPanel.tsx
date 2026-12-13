@@ -10,6 +10,7 @@ import {
   CalendarPlus,
 } from 'lucide-react';
 import { request } from '../../utils/api';
+import { useTranslation } from '../../store';
 
 declare global {
   interface Window {
@@ -77,6 +78,7 @@ interface SubscriptionPanelProps {
 }
 
 export function SubscriptionPanel({ isPaywall = false, onActivated }: SubscriptionPanelProps) {
+  const { t } = useTranslation();
   const [statusData, setStatusData] = useState<DairySubscriptionStatus | null>(null);
   const [plans, setPlans] = useState<PlanItem[]>([]);
   const [billingCycle, setBillingCycle] = useState<'MONTHLY' | 'YEARLY'>('MONTHLY');
@@ -184,7 +186,7 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
     return (
       <div className="py-16 flex flex-col items-center justify-center gap-2 text-gray-500 text-sm">
         <Loader2 className="w-6 h-6 animate-spin text-[#0052cc]" />
-        <span>Loading subscription plans...</span>
+        <span>{t('subscription', 'loadingPlans')}</span>
       </div>
     );
   }
@@ -196,11 +198,10 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
           <Lock className="w-6 h-6 text-red-600 shrink-0 mt-0.5" />
           <div>
             <h2 className="text-base font-extrabold text-red-900">
-              Subscription / Free Trial Expired
+              {t('subscription', 'expiredTitle')}
             </h2>
             <p className="text-xs text-red-800 mt-1">
-              {statusData?.statusReason ||
-                'Your free trial or subscription period has ended. Complete a verified Razorpay payment below to unlock full dairy operations.'}
+              {statusData?.statusReason || t('subscription', 'expiredDefaultReason')}
             </p>
           </div>
         </div>
@@ -228,7 +229,7 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
-              Current Subscription
+              {t('subscription', 'currentSubscription')}
             </span>
             <span
               className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
@@ -243,11 +244,14 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
             </span>
           </div>
           <div className="text-lg font-extrabold text-[#091e42]">
-            {statusData?.plan?.name || 'No Active Plan'}
+            {statusData?.plan?.name || t('subscription', 'noActivePlan')}
           </div>
           {statusData?.subscription?.endDate && (
             <p className="text-xs text-gray-500">
-              Valid until {new Date(statusData.subscription.endDate).toLocaleDateString('en-IN')}
+              {t('subscription', 'validUntil').replace(
+                '{date}',
+                new Date(statusData.subscription.endDate).toLocaleDateString('en-IN')
+              )}
             </p>
           )}
         </div>
@@ -256,9 +260,12 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
           <div className="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
             <Clock className="w-5 h-5 text-[#0052cc]" />
             <div>
-              <div className="text-[10px] font-bold uppercase text-gray-500">Remaining</div>
+              <div className="text-[10px] font-bold uppercase text-gray-500">{t('subscription', 'remaining')}</div>
               <div className="text-lg font-black text-[#091e42]">
-                {statusData?.daysRemaining ?? 0} {statusData?.daysRemaining === 1 ? 'day' : 'days'}
+                {statusData?.daysRemaining ?? 0}{' '}
+                {statusData?.daysRemaining === 1
+                  ? t('subscription', 'daySingular')
+                  : t('subscription', 'dayPlural')}
               </div>
             </div>
           </div>
@@ -276,7 +283,7 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
                   className="px-4 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
                 >
                   <CalendarPlus className="w-4 h-4 text-amber-700" />
-                  <span>Extend Current Plan</span>
+                  <span>{t('subscription', 'extendCurrentPlan')}</span>
                 </button>
               );
             })()}
@@ -287,7 +294,7 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-sm font-extrabold uppercase tracking-wider text-[#091e42]">
-            Choose a Subscription Plan
+            {t('subscription', 'choosePlan')}
           </h3>
           <div className="inline-flex rounded-xl border border-gray-200 bg-white p-1">
             <button
@@ -297,7 +304,7 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
                 billingCycle === 'MONTHLY' ? 'bg-[#0052cc] text-white' : 'text-gray-600'
               }`}
             >
-              Monthly
+              {t('subscription', 'monthly')}
             </button>
             <button
               type="button"
@@ -306,7 +313,7 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
                 billingCycle === 'YEARLY' ? 'bg-[#0052cc] text-white' : 'text-gray-600'
               }`}
             >
-              Yearly
+              {t('subscription', 'yearly')}
             </button>
           </div>
         </div>
@@ -332,7 +339,7 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
                     </span>
                     {plan.aiEnabled && (
                       <span className="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold inline-flex items-center gap-1">
-                        <Sparkles className="w-3 h-3" /> AI Included
+                        <Sparkles className="w-3 h-3" /> {t('subscription', 'aiIncluded')}
                       </span>
                     )}
                   </div>
@@ -346,14 +353,14 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
                       ₹{price.toLocaleString('en-IN')}
                     </span>
                     <span className="text-xs text-gray-500">
-                      / {billingCycle === 'YEARLY' ? 'year' : 'month'}
+                      {billingCycle === 'YEARLY' ? t('subscription', 'perYear') : t('subscription', 'perMonth')}
                     </span>
                   </div>
 
                   <ul className="mt-4 pt-3 border-t border-gray-100 space-y-1.5 text-xs text-gray-700">
                     <li className="flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                      Up to <strong>{plan.maxFarmers}</strong> farmers
+                      {t('subscription', 'upToFarmers').replace('{count}', String(plan.maxFarmers))}
                     </li>
                     {(plan.features || []).map((f, i) => (
                       <li key={i} className="flex items-center gap-1.5">
@@ -375,15 +382,15 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
                   {isPaying ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Opening Razorpay...</span>
+                      <span>{t('subscription', 'openingRazorpay')}</span>
                     </>
                   ) : (
                     <>
                       <CreditCard className="w-4 h-4" />
                       <span>
                         {isCurrentActivePlan
-                          ? `Extend Plan — Pay ₹${price.toLocaleString('en-IN')}`
-                          : `Pay ₹${price.toLocaleString('en-IN')} with Razorpay`}
+                          ? t('subscription', 'extendPlanPay').replace('{amount}', price.toLocaleString('en-IN'))
+                          : t('subscription', 'payWithRazorpay').replace('{amount}', price.toLocaleString('en-IN'))}
                       </span>
                     </>
                   )}
@@ -398,17 +405,17 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
       {(statusData?.payments || []).length > 0 && (
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
           <div className="px-5 py-3 border-b border-gray-200 bg-gray-50/70 text-xs font-extrabold uppercase tracking-wider text-[#091e42]">
-            Subscription Payment History
+            {t('subscription', 'paymentHistory')}
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-gray-200 text-gray-500 text-[10px] uppercase">
-                  <th className="py-2.5 px-4">Date</th>
-                  <th className="py-2.5 px-4">Details</th>
-                  <th className="py-2.5 px-4">Payment ID</th>
-                  <th className="py-2.5 px-4 text-right">Amount</th>
-                  <th className="py-2.5 px-4">Status</th>
+                  <th className="py-2.5 px-4">{t('subscription', 'colDate')}</th>
+                  <th className="py-2.5 px-4">{t('subscription', 'colDetails')}</th>
+                  <th className="py-2.5 px-4">{t('subscription', 'colPaymentId')}</th>
+                  <th className="py-2.5 px-4 text-right">{t('subscription', 'colAmount')}</th>
+                  <th className="py-2.5 px-4">{t('subscription', 'colStatus')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -435,7 +442,7 @@ export function SubscriptionPanel({ isPaywall = false, onActivated }: Subscripti
                         }`}
                       >
                         {p.status}
-                        {p.verifiedAt ? ' · Verified' : ''}
+                        {p.verifiedAt ? ` · ${t('subscription', 'verified')}` : ''}
                       </span>
                     </td>
                   </tr>

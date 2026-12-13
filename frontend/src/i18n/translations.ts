@@ -337,6 +337,38 @@ export interface Translations {
     rateChart: RateChartTranslations;
     billing: BillingTranslations;
     settings: SettingsTranslations;
+    subscription: {
+      tabTitle: string;
+      trialBanner: string;
+      upgradePlan: string;
+      loadingPlans: string;
+      expiredTitle: string;
+      expiredDefaultReason: string;
+      currentSubscription: string;
+      noActivePlan: string;
+      validUntil: string;
+      remaining: string;
+      daySingular: string;
+      dayPlural: string;
+      extendCurrentPlan: string;
+      choosePlan: string;
+      monthly: string;
+      yearly: string;
+      aiIncluded: string;
+      perYear: string;
+      perMonth: string;
+      upToFarmers: string;
+      openingRazorpay: string;
+      extendPlanPay: string;
+      payWithRazorpay: string;
+      paymentHistory: string;
+      colDate: string;
+      colDetails: string;
+      colPaymentId: string;
+      colAmount: string;
+      colStatus: string;
+      verified: string;
+    };
   }
 
 export const translations: Record<Language, Translations> = {
@@ -671,6 +703,38 @@ export const translations: Record<Language, Translations> = {
     rateChart: rateChartTranslations.en,
     billing: billingTranslations.en,
     settings: settingsTranslations.en,
+    subscription: {
+      tabTitle: 'Subscription & Plans',
+      trialBanner: 'Free Trial Active ({plan}): {days} days remaining. Subscribe anytime before expiry to avoid interruption.',
+      upgradePlan: 'Upgrade Plan',
+      loadingPlans: 'Loading subscription plans...',
+      expiredTitle: 'Subscription / Free Trial Expired',
+      expiredDefaultReason: 'Your free trial or subscription period has ended. Complete a verified Razorpay payment below to unlock full dairy operations.',
+      currentSubscription: 'Current Subscription',
+      noActivePlan: 'No Active Plan',
+      validUntil: 'Valid until {date}',
+      remaining: 'Remaining',
+      daySingular: 'day',
+      dayPlural: 'days',
+      extendCurrentPlan: 'Extend Current Plan',
+      choosePlan: 'Choose a Subscription Plan',
+      monthly: 'Monthly',
+      yearly: 'Yearly',
+      aiIncluded: 'AI Included',
+      perYear: '/ year',
+      perMonth: '/ month',
+      upToFarmers: 'Up to {count} farmers',
+      openingRazorpay: 'Opening Razorpay...',
+      extendPlanPay: 'Extend Plan — Pay ₹{amount}',
+      payWithRazorpay: 'Pay ₹{amount} with Razorpay',
+      paymentHistory: 'Subscription Payment History',
+      colDate: 'Date',
+      colDetails: 'Details',
+      colPaymentId: 'Payment ID',
+      colAmount: 'Amount',
+      colStatus: 'Status',
+      verified: 'Verified',
+    },
   },
   hi: {
     nav: {
@@ -1003,6 +1067,38 @@ export const translations: Record<Language, Translations> = {
     rateChart: rateChartTranslations.hi,
     billing: billingTranslations.hi,
     settings: settingsTranslations.hi,
+    subscription: {
+      tabTitle: 'सदस्यता और प्लान',
+      trialBanner: 'निःशुल्क ट्रायल सक्रिय ({plan}): {days} दिन शेष। बिना किसी रुकावट के जारी रखने के लिए समाप्ति से पहले सदस्यता लें।',
+      upgradePlan: 'प्लान अपग्रेड करें',
+      loadingPlans: 'सदस्यता प्लान लोड हो रहे हैं...',
+      expiredTitle: 'सदस्यता / निःशुल्क ट्रायल समाप्त',
+      expiredDefaultReason: 'आपका निःशुल्क ट्रायल या सदस्यता अवधि समाप्त हो गई है। डेयरी संचालन अनलॉक करने के लिए नीचे Razorpay से भुगतान करें।',
+      currentSubscription: 'वर्तमान सदस्यता',
+      noActivePlan: 'कोई सक्रिय प्लान नहीं',
+      validUntil: '{date} तक मान्य',
+      remaining: 'शेष अवधि',
+      daySingular: 'दिन',
+      dayPlural: 'दिन',
+      extendCurrentPlan: 'वर्तमान प्लान बढ़ाएं',
+      choosePlan: 'सदस्यता प्लान चुनें',
+      monthly: 'मासिक',
+      yearly: 'वार्षिक',
+      aiIncluded: 'AI शामिल',
+      perYear: '/ वर्ष',
+      perMonth: '/ माह',
+      upToFarmers: '{count} किसानों तक',
+      openingRazorpay: 'Razorpay खुल रहा है...',
+      extendPlanPay: 'प्लान बढ़ाएं — ₹{amount} भुगतान करें',
+      payWithRazorpay: 'Razorpay से ₹{amount} भुगतान करें',
+      paymentHistory: 'सदस्यता भुगतान इतिहास',
+      colDate: 'दिनांक',
+      colDetails: 'विवरण',
+      colPaymentId: 'पेमेंट आईडी',
+      colAmount: 'राशि',
+      colStatus: 'स्थिति',
+      verified: 'सत्यापित',
+    },
   },
   mr: {
     nav: {
@@ -1335,5 +1431,37 @@ export const translations: Record<Language, Translations> = {
     rateChart: rateChartTranslations.mr,
     billing: billingTranslations.mr,
     settings: settingsTranslations.mr,
+    subscription: {
+      tabTitle: 'सबस्क्रिप्शन व प्लॅन्स',
+      trialBanner: 'मोफत ट्रायल सक्रिय ({plan}): {days} दिवस शिल्लक. खंड न पडता सेवा सुरू ठेवण्यासाठी मुदत संपण्यापूर्वी सबस्क्राइब करा.',
+      upgradePlan: 'प्लॅन अपग्रेड करा',
+      loadingPlans: 'सबस्क्रिप्शन प्लॅन्स लोड होत आहेत...',
+      expiredTitle: 'सबस्क्रिप्शन / मोफत ट्रायल संपले',
+      expiredDefaultReason: 'तुमची मोफत ट्रायल किंवा सबस्क्रिप्शन मुदत संपली आहे. डेअरी कामकाज पुन्हा सुरू करण्यासाठी खाली Razorpay द्वारे पेमेंट पूर्ण करा.',
+      currentSubscription: 'सध्याचे सबस्क्रिप्शन',
+      noActivePlan: 'सक्रिय प्लॅन नाही',
+      validUntil: '{date} पर्यंत वैध',
+      remaining: 'शिल्लक कालावधी',
+      daySingular: 'दिवस',
+      dayPlural: 'दिवस',
+      extendCurrentPlan: 'सध्याचा प्लॅन वाढवा',
+      choosePlan: 'सबस्क्रिप्शन प्लॅन निवडा',
+      monthly: 'मासिक',
+      yearly: 'वार्षिक',
+      aiIncluded: 'AI समाविष्ट',
+      perYear: '/ वर्ष',
+      perMonth: '/ महिना',
+      upToFarmers: '{count} शेतकऱ्यांपर्यंत',
+      openingRazorpay: 'Razorpay उघडत आहे...',
+      extendPlanPay: 'प्लॅन वाढवा — ₹{amount} भरा',
+      payWithRazorpay: 'Razorpay ने ₹{amount} भरा',
+      paymentHistory: 'सबस्क्रिप्शन पेमेंट इतिहास',
+      colDate: 'दिनांक',
+      colDetails: 'तपशील',
+      colPaymentId: 'पेमेंट आयडी',
+      colAmount: 'रक्कम',
+      colStatus: 'स्थिती',
+      verified: 'सत्यापित',
+    },
   },
 };
