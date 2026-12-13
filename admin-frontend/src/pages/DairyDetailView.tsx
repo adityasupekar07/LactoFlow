@@ -30,7 +30,7 @@ interface DairyDetailPayload extends RegisteredDairy {
     foodSales: number;
     advances: number;
   };
-  milkStats: {
+  milkStats?: {
     totalEntries: number;
     totalLitres: number;
     totalAmount: number;
@@ -184,7 +184,7 @@ export function DairyDetailView({
         <div className="bg-white rounded-xl border border-gray-200 p-4 flex items-center justify-between">
           <div>
             <p className="text-[10px] font-bold uppercase text-gray-500">Customers (Farmers)</p>
-            <p className="text-2xl font-black text-[#091e42] mt-1">{dairy._count.customers}</p>
+            <p className="text-2xl font-black text-[#091e42] mt-1">{dairy._count?.customers ?? 0}</p>
           </div>
           <Users className="w-6 h-6 text-[#0052cc]" />
         </div>
@@ -192,16 +192,16 @@ export function DairyDetailView({
           <div>
             <p className="text-[10px] font-bold uppercase text-gray-500">Total Milk Collected</p>
             <p className="text-2xl font-black text-[#091e42] mt-1">
-              {dairy.milkStats.totalLitres.toLocaleString('en-IN', { maximumFractionDigits: 1 })} L
+              {(dairy.milkStats?.totalLitres ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 1 })} L
             </p>
-            <p className="text-[11px] text-gray-500">{dairy.milkStats.totalEntries} entries</p>
+            <p className="text-[11px] text-gray-500">{dairy.milkStats?.totalEntries ?? 0} entries</p>
           </div>
           <Milk className="w-6 h-6 text-blue-600" />
         </div>
         <div className="bg-white rounded-xl border border-gray-200 p-4 flex items-center justify-between">
           <div>
             <p className="text-[10px] font-bold uppercase text-gray-500">Rate Charts</p>
-            <p className="text-2xl font-black text-[#091e42] mt-1">{dairy._count.rateCharts}</p>
+            <p className="text-2xl font-black text-[#091e42] mt-1">{dairy._count?.rateCharts ?? 0}</p>
             <p className="text-[11px] text-gray-500">{dairy.milkType} · {dairy.collectionShift}</p>
           </div>
           <FileSpreadsheet className="w-6 h-6 text-amber-600" />
@@ -209,9 +209,9 @@ export function DairyDetailView({
         <div className="bg-white rounded-xl border border-gray-200 p-4 flex items-center justify-between">
           <div>
             <p className="text-[10px] font-bold uppercase text-gray-500">Settlements &amp; Sales</p>
-            <p className="text-2xl font-black text-[#091e42] mt-1">{dairy._count.billSettlements}</p>
+            <p className="text-2xl font-black text-[#091e42] mt-1">{dairy._count?.billSettlements ?? 0}</p>
             <p className="text-[11px] text-gray-500">
-              {dairy._count.foodSales} feed sales · {dairy._count.advances} advances
+              {dairy._count?.foodSales ?? 0} feed sales · {dairy._count?.advances ?? 0} advances
             </p>
           </div>
           <Receipt className="w-6 h-6 text-emerald-600" />
