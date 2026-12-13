@@ -24,6 +24,7 @@ const allowedOrigins = [
   "http://localhost:3000",
   "http://127.0.0.1:3000",
   ...(process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(",").map((o) => o.trim()) : []),
+  ...(process.env.ADMIN_CORS_ORIGIN ? process.env.ADMIN_CORS_ORIGIN.split(",").map((o) => o.trim()) : []),
 ];
 
 app.use(

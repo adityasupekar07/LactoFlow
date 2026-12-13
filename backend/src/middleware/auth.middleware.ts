@@ -106,6 +106,8 @@ const authMiddleware = asyncHandler(
           eveningShiftStart: true,
           eveningShiftEnd: true,
           paymentPeriod: true,
+          accountStatus: true,
+          statusReason: true,
           createdAt: true,
           updatedAt: true,
         },
@@ -123,6 +125,16 @@ const authMiddleware = asyncHandler(
 
       // Cache admin session for 5 minutes (300 seconds)
       await cache.set(sessionKey, admin, 300);
+    }
+
+    if (admin.accountStatus === "SUSPENDED" || admin.accountStatus === "EXPIRED") {
+      throw new ApiError(
+        403,
+        admin.statusReason || `Dairy account is ${admin.accountStatus.toLowerCase()}. Please contact support.`,
+        {
+          code: admin.accountStatus === "SUSPENDED" ? "ACCOUNT_SUSPENDED" : "ACCOUNT_EXPIRED",
+        }
+      );
     }
 
     /**

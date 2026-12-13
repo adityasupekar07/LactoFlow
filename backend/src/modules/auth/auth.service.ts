@@ -312,6 +312,16 @@ export const login =
             );
         }
 
+        if (adminUser.accountStatus === "SUSPENDED" || adminUser.accountStatus === "EXPIRED") {
+            throw new ApiError(
+                403,
+                adminUser.statusReason || `Dairy account is ${adminUser.accountStatus.toLowerCase()}. Please contact support.`,
+                {
+                    code: adminUser.accountStatus === "SUSPENDED" ? "ACCOUNT_SUSPENDED" : "ACCOUNT_EXPIRED",
+                }
+            );
+        }
+
         /**
          * REMOVE PASSWORD
          */
