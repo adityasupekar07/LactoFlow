@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Loader2, HandCoins } from 'lucide-react';
+import { Loader2, HandCoins, ArrowLeft, ChevronRight } from 'lucide-react';
 import { farmerApi, unwrapData } from '../api/client';
 import { useFarmerI18n } from '../i18n/translations';
 import type { FarmerAdvanceItem } from '../types/farmer';
@@ -10,6 +11,8 @@ interface AdvancesTabProps {
 
 export function AdvancesTab({ adminId }: AdvancesTabProps) {
   const { t } = useFarmerI18n();
+  const [selectedAdvance, setSelectedAdvance] = useState<FarmerAdvanceItem | null>(null);
+
   const { data, isLoading } = useQuery({
     queryKey: ['farmer', 'advances', adminId],
     queryFn: async () => {
@@ -26,6 +29,90 @@ export function AdvancesTab({ adminId }: AdvancesTabProps) {
       <div className="py-16 flex flex-col items-center justify-center gap-2 text-gray-500 text-sm">
         <Loader2 className="w-6 h-6 animate-spin text-[#0052cc]" />
         <span>Loading advance ledger...</span>
+      </div>
+    );
+  }
+
+  if (selectedAdvance) {
+    return (
+      <div className="space-y-4">
+        <button
+          type="button"
+          onClick={() => setSelectedAdvance(null)}
+          className="px-3.5 py-2 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-xs font-bold text-[#091e42] inline-flex items-center gap-1.5 cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" /> Back to {t.tabAdvances}
+        </button>
+
+        <div className="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-2xs space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-4">
+            <div>
+              <span className="font-mono font-bold text-xs text-[#0052cc]">
+                #{selectedAdvance.advanceNumber}
+              </span>
+              <h2 className="text-lg font-extrabold text-[#091e42] mt-0.5">
+                {new Date(selectedAdvance.givenDate).toLocaleDateString('en-IN')}
+              </h2>
+              {selectedAdvance.notes && (
+                <p className="text-xs text-gray-500 mt-0.5">{selectedAdvance.notes}</p>
+              )}
+            </div>
+            <span
+              className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${
+                selectedAdvance.status === 'ACTIVE'
+                  ? 'bg-amber-100 text-amber-800'
+                  : 'bg-emerald-100 text-emerald-800'
+              }`}
+            >
+              {selectedAdvance.status}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-100">
+              <span className="text-gray-500 block">{t.advTaken}</span>
+              <strong className="text-lg font-black text-[#091e42] font-mono">
+                ₹{selectedAdvance.originalAmount.toFixed(2)}
+              </strong>
+            </div>
+            <div className="bg-emerald-50 rounded-xl p-3.5 border border-emerald-100">
+              <span className="text-emerald-700 block font-semibold">{t.advRecovered}</span>
+              <strong className="text-lg font-black text-emerald-800 font-mono">
+                ₹{selectedAdvance.recoveredAmount.toFixed(2)}
+              </strong>
+            </div>
+            <div className="bg-red-50 rounded-xl p-3.5 border border-red-100">
+              <span className="text-red-700 block font-semibold">{t.advPending}</span>
+              <strong className="text-lg font-black text-red-800 font-mono">
+                ₹{selectedAdvance.pendingAmount.toFixed(2)}
+              </strong>
+            </div>
+          </div>
+
+          <div className="space-y-2 pt-2 border-t border-gray-100">
+            <div className="text-[11px] font-bold uppercase text-gray-500">
+              Repayment / Deduction Ledger
+            </div>
+            {selectedAdvance.transactions.length === 0 ? (
+              <p className="text-xs text-gray-400 py-3">No repayments recorded yet.</p>
+            ) : (
+              <div className="divide-y divide-gray-100 text-xs">
+                {selectedAdvance.transactions.map((tx) => (
+                  <div key={tx.id} className="py-2.5 flex items-center justify-between gap-2">
+                    <div>
+                      <span className="font-semibold text-[#091e42]">{tx.type}</span>
+                      <span className="text-gray-500 ml-2">
+                        {new Date(tx.createdAt).toLocaleDateString('en-IN')}
+                      </span>
+                      {tx.notes && <div className="text-[11px] text-gray-500">{tx.notes}</div>}
+                    </div>
+                    <strong className="font-mono text-[#091e42]">₹{tx.amount.toFixed(2)}</strong>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     );
   }
@@ -62,9 +149,14 @@ export function AdvancesTab({ adminId }: AdvancesTabProps) {
           No advances recorded for this dairy.
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {advances.map((adv) => (
-            <div key={adv.id} className="bg-white rounded-2xl border border-gray-200 p-5 space-y-3">
+            <button
+              key={adv.id}
+              type="button"
+              onClick={() => setSelectedAdvance(adv)}
+              className="w-full text-left bg-white rounded-2xl border border-gray-200 hover:border-[#0052cc] p-5 space-y-3 cursor-pointer transition"
+            >
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
                 <div>
                   <span className="font-mono font-bold text-xs text-[#0052cc]">
@@ -75,15 +167,18 @@ export function AdvancesTab({ adminId }: AdvancesTabProps) {
                     {adv.notes ? ` · ${adv.notes}` : ''}
                   </div>
                 </div>
-                <span
-                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                    adv.status === 'ACTIVE'
-                      ? 'bg-amber-100 text-amber-800'
-                      : 'bg-emerald-100 text-emerald-800'
-                  }`}
-                >
-                  {adv.status}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                      adv.status === 'ACTIVE'
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-emerald-100 text-emerald-800'
+                    }`}
+                  >
+                    {adv.status}
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-gray-400" />
+                </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3 text-xs">
@@ -100,24 +195,7 @@ export function AdvancesTab({ adminId }: AdvancesTabProps) {
                   <strong className="font-mono text-red-700">₹{adv.pendingAmount.toFixed(2)}</strong>
                 </div>
               </div>
-
-              {adv.transactions.length > 0 && (
-                <div className="pt-2 border-t border-gray-100 space-y-1.5 text-[11px]">
-                  <div className="font-bold text-gray-500 uppercase text-[10px]">
-                    Repayment / Deduction History
-                  </div>
-                  {adv.transactions.map((t) => (
-                    <div key={t.id} className="flex items-center justify-between text-gray-700">
-                      <span>
-                        {new Date(t.createdAt).toLocaleDateString('en-IN')} · {t.type}
-                        {t.notes ? ` (${t.notes})` : ''}
-                      </span>
-                      <span className="font-mono font-bold">₹{t.amount.toFixed(2)}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            </button>
           ))}
         </div>
       )}
