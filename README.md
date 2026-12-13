@@ -27,6 +27,7 @@ For the AI, voice-action, and n8n automation roadmap, see [features.md](./featur
 ```text
 .
 ├── ai-service/          # Node.js + TypeScript AI & Voice microservice (port 8080)
+├── admin-frontend/      # React + Vite Super Admin Panel (port 5175)
 ├── backend/             # Express + TypeScript + Prisma API server (port 5000)
 ├── frontend/            # React + Vite + Tailwind CSS web app (port 5173)
 ├── docker-compose.yml   # Full-stack Docker setup (Postgres, Redis, Backend, AI, Nginx Frontend)

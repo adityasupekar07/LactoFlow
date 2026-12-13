@@ -53,6 +53,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost}
+      ADMIN_CORS_ORIGIN: ${ADMIN_CORS_ORIGIN:-http://localhost:81}
       AI_INTERNAL_TOKEN_SECRET: ${AI_INTERNAL_TOKEN_SECRET:?AI_INTERNAL_TOKEN_SECRET is required}
       AI_SERVICE_API_KEY: ${APP_SECURITY_API_KEY:?APP_SECURITY_API_KEY is required}
       AI_SERVICE_URL: http://ai-service:8080
@@ -130,6 +131,31 @@ services:
     restart: unless-stopped
     ports:
       - "80:80"
+    depends_on:
+      node-backend:
+        condition: service_healthy
+    networks:
+      - smart_dairy_internal
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: "0.25"
+
+  admin-frontend:
+    build:
+      context: ./admin-frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api/v1
+    restart: unless-stopped
+    ports:
+      - "81:80"
     depends_on:
       node-backend:
         condition: service_healthy

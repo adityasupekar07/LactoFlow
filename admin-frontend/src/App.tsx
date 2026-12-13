@@ -4,6 +4,11 @@ import { Loader2 } from 'lucide-react';
 import { AdminLayout, type AdminTab } from './layouts/AdminLayout';
 import { AdminLoginPage } from './pages/AdminLoginPage';
 import { AnalyticsOverviewPage } from './pages/AnalyticsOverviewPage';
+import { AuditLogsPage } from './pages/AuditLogsPage';
+import { DairiesPage } from './pages/DairiesPage';
+import { PaymentsPage } from './pages/PaymentsPage';
+import { PlansPage } from './pages/PlansPage';
+import { TeamAccessPage } from './pages/TeamAccessPage';
 import { useSuperAdminAuthStore } from './store/useSuperAdminAuthStore';
 
 const queryClient = new QueryClient({
@@ -40,11 +45,11 @@ function AdminAppContent() {
   return (
     <AdminLayout activeTab={activeTab} onTabChange={setActiveTab}>
       {activeTab === 'overview' && <AnalyticsOverviewPage />}
-      {activeTab !== 'overview' && (
-        <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-sm text-gray-500">
-          Section <strong>{activeTab}</strong> will be enabled in Day 5.
-        </div>
-      )}
+      {activeTab === 'dairies' && <DairiesPage />}
+      {activeTab === 'plans' && <PlansPage />}
+      {activeTab === 'payments' && <PaymentsPage />}
+      {activeTab === 'team' && superAdmin.role === 'SUPER_ADMIN' && <TeamAccessPage />}
+      {activeTab === 'audit' && <AuditLogsPage />}
     </AdminLayout>
   );
 }
