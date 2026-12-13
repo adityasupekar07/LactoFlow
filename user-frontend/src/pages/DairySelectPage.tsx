@@ -1,8 +1,11 @@
 import { Building2, MapPin, ArrowRight, LogOut, Milk, AlertCircle } from 'lucide-react';
 import { useFarmerAuthStore } from '../store/useFarmerAuthStore';
+import { useFarmerI18n } from '../i18n/translations';
+import { LanguageSelector } from '../components/LanguageSelector';
 
 export function DairySelectPage() {
   const { mobile, dairies, selectDairy, logout } = useFarmerAuthStore();
+  const { t } = useFarmerI18n();
 
   return (
     <div className="min-h-screen bg-[#f4f5f7] flex flex-col">
@@ -12,33 +15,34 @@ export function DairySelectPage() {
             <Milk className="w-5 h-5" />
           </div>
           <div>
-            <div className="font-extrabold text-sm text-[#091e42]">LactoFlow Farmer Portal</div>
+            <div className="font-extrabold text-sm text-[#091e42]">{t.portalTitle}</div>
             <div className="text-[11px] text-gray-500 font-mono">+91 {mobile}</div>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => void logout()}
-          className="px-3 py-1.5 rounded-xl border border-gray-200 hover:bg-gray-50 text-xs font-bold text-gray-700 inline-flex items-center gap-1.5 cursor-pointer"
-        >
-          <LogOut className="w-3.5 h-3.5" /> Sign Out
-        </button>
+        <div className="flex items-center gap-2.5">
+          <LanguageSelector />
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="px-3 py-1.5 rounded-xl border border-gray-200 hover:bg-gray-50 text-xs font-bold text-gray-700 inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" /> {t.signOut}
+          </button>
+        </div>
       </header>
 
       <main className="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-8 space-y-6">
         <div className="space-y-1">
-          <h1 className="text-2xl font-extrabold text-[#091e42]">Select Your Dairy</h1>
-          <p className="text-xs text-gray-600">
-            You can access only the dairies where your mobile number (+91 {mobile}) is registered by the dairy owner.
-          </p>
+          <h1 className="text-2xl font-extrabold text-[#091e42]">{t.selectDairyTitle}</h1>
+          <p className="text-xs text-gray-600">{t.selectDairyDesc}</p>
         </div>
 
         {dairies.length === 0 ? (
           <div className="bg-white rounded-2xl border border-amber-200 p-8 text-center space-y-3 shadow-2xs">
             <AlertCircle className="w-10 h-10 text-amber-500 mx-auto" />
-            <h2 className="text-base font-extrabold text-[#091e42]">No Registered Dairies Found</h2>
+            <h2 className="text-base font-extrabold text-[#091e42]">{t.noDairiesTitle}</h2>
             <p className="text-xs text-gray-600 max-w-md mx-auto leading-relaxed">
-              Your mobile number (<strong>+91 {mobile}</strong>) is not registered as a farmer in any active dairy yet. Please ask your dairy owner to add your mobile number in their Farmer Directory.
+              {t.noDairiesDesc} (+91 {mobile})
             </p>
           </div>
         ) : (

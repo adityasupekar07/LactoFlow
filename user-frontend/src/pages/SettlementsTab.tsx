@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2, Receipt, Printer, X } from 'lucide-react';
 import { farmerApi, unwrapData } from '../api/client';
+import { useFarmerI18n } from '../i18n/translations';
 import type { FarmerSettlementItem } from '../types/farmer';
 
 interface SettlementsTabProps {
@@ -9,6 +10,7 @@ interface SettlementsTabProps {
 }
 
 export function SettlementsTab({ adminId }: SettlementsTabProps) {
+  const { t } = useFarmerI18n();
   const [selectedBill, setSelectedBill] = useState<FarmerSettlementItem | null>(null);
 
   const { data, isLoading } = useQuery({
@@ -66,7 +68,7 @@ export function SettlementsTab({ adminId }: SettlementsTabProps) {
 
               <div className="flex items-center gap-4">
                 <div className="text-right">
-                  <div className="text-[10px] font-bold uppercase text-gray-500">Net Paid</div>
+                  <div className="text-[10px] font-bold uppercase text-gray-500">{t.netPaid}</div>
                   <div className="text-lg font-black text-emerald-700">
                     ₹{b.netPayableAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                   </div>
@@ -76,7 +78,7 @@ export function SettlementsTab({ adminId }: SettlementsTabProps) {
                   onClick={() => setSelectedBill(b)}
                   className="px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-[#091e42] inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Printer className="w-3.5 h-3.5" /> Receipt
+                  <Printer className="w-3.5 h-3.5" /> {t.receipt}
                 </button>
               </div>
             </div>
@@ -142,14 +144,14 @@ export function SettlementsTab({ adminId }: SettlementsTabProps) {
                 onClick={() => window.print()}
                 className="px-4 py-2 rounded-xl bg-[#0052cc] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <Printer className="w-3.5 h-3.5" /> Print
+                <Printer className="w-3.5 h-3.5" /> {t.print}
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedBill(null)}
                 className="px-4 py-2 rounded-xl bg-gray-100 text-xs font-bold cursor-pointer"
               >
-                Close
+                {t.close}
               </button>
             </div>
           </div>

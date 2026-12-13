@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Loader2, HandCoins } from 'lucide-react';
 import { farmerApi, unwrapData } from '../api/client';
+import { useFarmerI18n } from '../i18n/translations';
 import type { FarmerAdvanceItem } from '../types/farmer';
 
 interface AdvancesTabProps {
@@ -8,6 +9,7 @@ interface AdvancesTabProps {
 }
 
 export function AdvancesTab({ adminId }: AdvancesTabProps) {
+  const { t } = useFarmerI18n();
   const { data, isLoading } = useQuery({
     queryKey: ['farmer', 'advances', adminId],
     queryFn: async () => {
@@ -35,19 +37,19 @@ export function AdvancesTab({ adminId }: AdvancesTabProps) {
     <div className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <div className="text-[10px] font-bold uppercase text-gray-500">Total Advances Taken</div>
+          <div className="text-[10px] font-bold uppercase text-gray-500">{t.advTaken}</div>
           <div className="text-xl font-black text-[#091e42] mt-1">
             ₹{summary.totalOriginal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
           </div>
         </div>
         <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <div className="text-[10px] font-bold uppercase text-gray-500">Recovered / Deducted</div>
+          <div className="text-[10px] font-bold uppercase text-gray-500">{t.advRecovered}</div>
           <div className="text-xl font-black text-emerald-700 mt-1">
             ₹{summary.totalRecovered.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
           </div>
         </div>
         <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <div className="text-[10px] font-bold uppercase text-gray-500">Pending Balance</div>
+          <div className="text-[10px] font-bold uppercase text-gray-500">{t.advPending}</div>
           <div className="text-xl font-black text-red-700 mt-1">
             ₹{summary.totalPending.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
           </div>

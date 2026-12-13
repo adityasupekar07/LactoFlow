@@ -10,6 +10,7 @@ import {
   Moon,
 } from 'lucide-react';
 import { farmerApi, unwrapData } from '../api/client';
+import { useFarmerI18n } from '../i18n/translations';
 import type { FarmerOverviewData } from '../types/farmer';
 
 interface OverviewTabProps {
@@ -18,6 +19,7 @@ interface OverviewTabProps {
 }
 
 export function OverviewTab({ adminId, onNavigateTab }: OverviewTabProps) {
+  const { t } = useFarmerI18n();
   const { data, isLoading, error } = useQuery({
     queryKey: ['farmer', 'overview', adminId],
     queryFn: async () => {
@@ -60,7 +62,7 @@ export function OverviewTab({ adminId, onNavigateTab }: OverviewTabProps) {
 
         <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 text-right">
           <div className="text-[10px] font-bold uppercase text-emerald-700">
-            Estimated Net Payable
+            {t.estNetPayable}
           </div>
           <div className="text-2xl font-black text-emerald-800">
             ₹{data.dues.estimatedNetPayable.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
@@ -76,7 +78,7 @@ export function OverviewTab({ adminId, onNavigateTab }: OverviewTabProps) {
           className="bg-white rounded-xl border border-gray-200 p-4 text-left hover:border-[#0052cc] transition cursor-pointer"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase text-gray-500">Today&apos;s Milk</span>
+            <span className="text-[10px] font-bold uppercase text-gray-500">{t.todaysMilk}</span>
             <Milk className="w-4 h-4 text-[#0052cc]" />
           </div>
           <div className="text-xl font-black text-[#091e42] mt-1">
@@ -93,7 +95,7 @@ export function OverviewTab({ adminId, onNavigateTab }: OverviewTabProps) {
           className="bg-white rounded-xl border border-gray-200 p-4 text-left hover:border-[#0052cc] transition cursor-pointer"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase text-gray-500">Unsettled Milk</span>
+            <span className="text-[10px] font-bold uppercase text-gray-500">{t.unsettledMilk}</span>
             <Wallet className="w-4 h-4 text-blue-600" />
           </div>
           <div className="text-xl font-black text-[#091e42] mt-1">
@@ -110,7 +112,7 @@ export function OverviewTab({ adminId, onNavigateTab }: OverviewTabProps) {
           className="bg-white rounded-xl border border-gray-200 p-4 text-left hover:border-[#0052cc] transition cursor-pointer"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase text-gray-500">Pending Feed Dues</span>
+            <span className="text-[10px] font-bold uppercase text-gray-500">{t.pendingFeedDues}</span>
             <ShoppingBag className="w-4 h-4 text-amber-600" />
           </div>
           <div className="text-xl font-black text-[#091e42] mt-1">
@@ -125,7 +127,7 @@ export function OverviewTab({ adminId, onNavigateTab }: OverviewTabProps) {
           className="bg-white rounded-xl border border-gray-200 p-4 text-left hover:border-[#0052cc] transition cursor-pointer"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase text-gray-500">Advance Balance</span>
+            <span className="text-[10px] font-bold uppercase text-gray-500">{t.advanceBalance}</span>
             <HandCoins className="w-4 h-4 text-red-600" />
           </div>
           <div className="text-xl font-black text-[#091e42] mt-1">
@@ -139,21 +141,21 @@ export function OverviewTab({ adminId, onNavigateTab }: OverviewTabProps) {
       <div className="bg-white rounded-xl border border-gray-200 p-4 flex flex-wrap items-center justify-between gap-4 text-xs">
         <div className="flex items-center gap-2 font-bold text-[#091e42]">
           <TrendingUp className="w-4 h-4 text-[#0052cc]" />
-          <span>Lifetime Dairy Summary</span>
+          <span>{t.lifetimeSummary}</span>
         </div>
         <div className="flex flex-wrap items-center gap-6 text-gray-600">
           <span>
-            Total Litres:{' '}
+            {t.totalLitres}:{' '}
             <strong className="text-[#091e42]">{data.allTime.litres.toLocaleString('en-IN')} L</strong>
           </span>
           <span>
-            Total Milk Value:{' '}
+            {t.totalMilkValue}:{' '}
             <strong className="text-[#091e42]">
               ₹{data.allTime.amount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
             </strong>
           </span>
           <span>
-            Entries: <strong className="text-[#091e42]">{data.allTime.entries}</strong>
+            {t.entries}: <strong className="text-[#091e42]">{data.allTime.entries}</strong>
           </span>
         </div>
       </div>
@@ -162,27 +164,27 @@ export function OverviewTab({ adminId, onNavigateTab }: OverviewTabProps) {
       <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
         <div className="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between bg-gray-50/70">
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#091e42]">
-            Recent Milk Collections
+            {t.recentCollections}
           </h3>
           <button
             type="button"
             onClick={() => onNavigateTab('milk')}
             className="text-xs font-bold text-[#0052cc] hover:underline cursor-pointer"
           >
-            View All
+            {t.viewAll}
           </button>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-gray-200 text-[10px] font-bold uppercase text-gray-500">
-                <th className="py-2.5 px-4">Date</th>
-                <th className="py-2.5 px-4">Shift</th>
-                <th className="py-2.5 px-4 text-right">Qty (L)</th>
-                <th className="py-2.5 px-4 text-right">FAT / SNF</th>
-                <th className="py-2.5 px-4 text-right">Rate/L</th>
-                <th className="py-2.5 px-4 text-right">Amount</th>
-                <th className="py-2.5 px-4">Status</th>
+                <th className="py-2.5 px-4">{t.date}</th>
+                <th className="py-2.5 px-4">{t.shift}</th>
+                <th className="py-2.5 px-4 text-right">{t.qty}</th>
+                <th className="py-2.5 px-4 text-right">{t.fatSnf}</th>
+                <th className="py-2.5 px-4 text-right">{t.rateL}</th>
+                <th className="py-2.5 px-4 text-right">{t.amount}</th>
+                <th className="py-2.5 px-4">{t.status}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -228,7 +230,7 @@ export function OverviewTab({ adminId, onNavigateTab }: OverviewTabProps) {
                             : 'bg-amber-100 text-amber-800'
                         }`}
                       >
-                        {e.isSettled ? 'Settled' : 'Pending'}
+                        {e.isSettled ? t.settled : t.pending}
                       </span>
                     </td>
                   </tr>

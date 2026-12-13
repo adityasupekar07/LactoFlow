@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Loader2, ShoppingBag } from 'lucide-react';
 import { farmerApi, unwrapData } from '../api/client';
+import { useFarmerI18n } from '../i18n/translations';
 import type { FarmerFeedSaleItem } from '../types/farmer';
 
 interface FeedSalesTabProps {
@@ -8,6 +9,7 @@ interface FeedSalesTabProps {
 }
 
 export function FeedSalesTab({ adminId }: FeedSalesTabProps) {
+  const { t } = useFarmerI18n();
   const { data, isLoading } = useQuery({
     queryKey: ['farmer', 'feed-sales', adminId],
     queryFn: async () => {
@@ -35,19 +37,19 @@ export function FeedSalesTab({ adminId }: FeedSalesTabProps) {
     <div className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <div className="text-[10px] font-bold uppercase text-gray-500">Total Feed Purchased</div>
+          <div className="text-[10px] font-bold uppercase text-gray-500">{t.feedPurchased}</div>
           <div className="text-xl font-black text-[#091e42] mt-1">
             ₹{summary.totalAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
           </div>
         </div>
         <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <div className="text-[10px] font-bold uppercase text-gray-500">Paid / Settled</div>
+          <div className="text-[10px] font-bold uppercase text-gray-500">{t.feedPaid}</div>
           <div className="text-xl font-black text-emerald-700 mt-1">
             ₹{summary.totalPaid.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
           </div>
         </div>
         <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <div className="text-[10px] font-bold uppercase text-gray-500">Pending Feed Due</div>
+          <div className="text-[10px] font-bold uppercase text-gray-500">{t.feedDue}</div>
           <div className="text-xl font-black text-amber-700 mt-1">
             ₹{summary.totalPending.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
           </div>
@@ -59,13 +61,13 @@ export function FeedSalesTab({ adminId }: FeedSalesTabProps) {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200 text-[10px] font-bold uppercase text-gray-500">
-                <th className="py-3 px-4">Date</th>
+                <th className="py-3 px-4">{t.date}</th>
                 <th className="py-3 px-4">Feed Item</th>
                 <th className="py-3 px-4 text-right">Qty</th>
                 <th className="py-3 px-4 text-right">Rate</th>
-                <th className="py-3 px-4 text-right">Total</th>
-                <th className="py-3 px-4 text-right">Pending</th>
-                <th className="py-3 px-4">Mode</th>
+                <th className="py-3 px-4 text-right">{t.amount}</th>
+                <th className="py-3 px-4 text-right">{t.pending}</th>
+                <th className="py-3 px-4">{t.status}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">

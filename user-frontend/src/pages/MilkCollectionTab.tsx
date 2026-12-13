@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2, Sun, Moon } from 'lucide-react';
 import { farmerApi, unwrapData } from '../api/client';
+import { useFarmerI18n } from '../i18n/translations';
 import type { FarmerMilkEntry } from '../types/farmer';
 
 interface MilkCollectionTabProps {
@@ -9,6 +10,7 @@ interface MilkCollectionTabProps {
 }
 
 export function MilkCollectionTab({ adminId }: MilkCollectionTabProps) {
+  const { t } = useFarmerI18n();
   const [page, setPage] = useState(1);
   const [shift, setShift] = useState<'' | 'MORNING' | 'EVENING'>('');
   const [from, setFrom] = useState('');
@@ -39,7 +41,7 @@ export function MilkCollectionTab({ adminId }: MilkCollectionTabProps) {
       {/* Filters */}
       <div className="bg-white rounded-2xl border border-gray-200 p-4 flex flex-wrap items-end gap-3 text-xs">
         <div>
-          <label className="block font-bold text-gray-600 mb-1">Shift</label>
+          <label className="block font-bold text-gray-600 mb-1">{t.shift}</label>
           <select
             value={shift}
             onChange={(e) => {
@@ -48,13 +50,13 @@ export function MilkCollectionTab({ adminId }: MilkCollectionTabProps) {
             }}
             className="px-3 py-2 rounded-xl border border-gray-200 bg-white font-semibold"
           >
-            <option value="">All Shifts</option>
+            <option value="">{t.allShifts}</option>
             <option value="MORNING">MORNING</option>
             <option value="EVENING">EVENING</option>
           </select>
         </div>
         <div>
-          <label className="block font-bold text-gray-600 mb-1">From Date</label>
+          <label className="block font-bold text-gray-600 mb-1">{t.fromDate}</label>
           <input
             type="date"
             value={from}
@@ -66,7 +68,7 @@ export function MilkCollectionTab({ adminId }: MilkCollectionTabProps) {
           />
         </div>
         <div>
-          <label className="block font-bold text-gray-600 mb-1">To Date</label>
+          <label className="block font-bold text-gray-600 mb-1">{t.toDate}</label>
           <input
             type="date"
             value={to}
@@ -88,7 +90,7 @@ export function MilkCollectionTab({ adminId }: MilkCollectionTabProps) {
             }}
             className="px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 font-bold text-gray-700 cursor-pointer"
           >
-            Clear
+            {t.clear}
           </button>
         )}
       </div>
@@ -99,14 +101,14 @@ export function MilkCollectionTab({ adminId }: MilkCollectionTabProps) {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200 text-[10px] font-bold uppercase text-gray-500">
-                <th className="py-3 px-4">Date</th>
-                <th className="py-3 px-4">Shift</th>
+                <th className="py-3 px-4">{t.date}</th>
+                <th className="py-3 px-4">{t.shift}</th>
                 <th className="py-3 px-4">Type</th>
-                <th className="py-3 px-4 text-right">Qty (L)</th>
-                <th className="py-3 px-4 text-right">FAT / SNF</th>
-                <th className="py-3 px-4 text-right">Rate/L</th>
-                <th className="py-3 px-4 text-right">Total</th>
-                <th className="py-3 px-4">Status</th>
+                <th className="py-3 px-4 text-right">{t.qty}</th>
+                <th className="py-3 px-4 text-right">{t.fatSnf}</th>
+                <th className="py-3 px-4 text-right">{t.rateL}</th>
+                <th className="py-3 px-4 text-right">{t.amount}</th>
+                <th className="py-3 px-4">{t.status}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -160,7 +162,7 @@ export function MilkCollectionTab({ adminId }: MilkCollectionTabProps) {
                             : 'bg-amber-100 text-amber-800'
                         }`}
                       >
-                        {e.isSettled ? 'Settled' : 'Pending'}
+                        {e.isSettled ? t.settled : t.pending}
                       </span>
                     </td>
                   </tr>
@@ -182,7 +184,7 @@ export function MilkCollectionTab({ adminId }: MilkCollectionTabProps) {
                 onClick={() => setPage((p) => p - 1)}
                 className="px-3 py-1.5 rounded-lg border border-gray-200 disabled:opacity-40 cursor-pointer"
               >
-                Previous
+                {t.previous}
               </button>
               <button
                 type="button"
@@ -190,7 +192,7 @@ export function MilkCollectionTab({ adminId }: MilkCollectionTabProps) {
                 onClick={() => setPage((p) => p + 1)}
                 className="px-3 py-1.5 rounded-lg border border-gray-200 disabled:opacity-40 cursor-pointer"
               >
-                Next
+                {t.next}
               </button>
             </div>
           </div>

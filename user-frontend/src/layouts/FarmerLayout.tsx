@@ -10,6 +10,8 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { useFarmerAuthStore } from '../store/useFarmerAuthStore';
+import { useFarmerI18n } from '../i18n/translations';
+import { LanguageSelector } from '../components/LanguageSelector';
 
 export type FarmerTab = 'overview' | 'milk' | 'advances' | 'feed' | 'settlements';
 
@@ -21,14 +23,15 @@ interface FarmerLayoutProps {
 
 export function FarmerLayout({ activeTab, onTabChange, children }: FarmerLayoutProps) {
   const { mobile, dairies, selectedDairyId, selectDairy, logout } = useFarmerAuthStore();
+  const { t } = useFarmerI18n();
   const currentDairy = dairies.find((d) => d.adminId === selectedDairyId);
 
   const navItems: Array<{ id: FarmerTab; label: string; icon: typeof LayoutDashboard }> = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'milk', label: 'Milk Collection', icon: Milk },
-    { id: 'advances', label: 'Advances', icon: HandCoins },
-    { id: 'feed', label: 'Feed & Sales', icon: ShoppingBag },
-    { id: 'settlements', label: 'Bill Settlements', icon: Receipt },
+    { id: 'overview', label: t.tabOverview, icon: LayoutDashboard },
+    { id: 'milk', label: t.tabMilk, icon: Milk },
+    { id: 'advances', label: t.tabAdvances, icon: HandCoins },
+    { id: 'feed', label: t.tabFeed, icon: ShoppingBag },
+    { id: 'settlements', label: t.tabSettlements, icon: Receipt },
   ];
 
   return (
@@ -50,7 +53,8 @@ export function FarmerLayout({ activeTab, onTabChange, children }: FarmerLayoutP
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <LanguageSelector />
             {/* Dairy Switcher */}
             {dairies.length > 0 && (
               <div className="relative">
@@ -69,7 +73,7 @@ export function FarmerLayout({ activeTab, onTabChange, children }: FarmerLayoutP
                       {d.dairyName} (#{d.customerCode})
                     </option>
                   ))}
-                  {dairies.length > 1 && <option value="__ALL__">All Registered Dairies</option>}
+                  {dairies.length > 1 && <option value="__ALL__">{t.allDairiesOption}</option>}
                 </select>
                 <ChevronDown className="w-3.5 h-3.5 text-[#0052cc] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
@@ -81,7 +85,7 @@ export function FarmerLayout({ activeTab, onTabChange, children }: FarmerLayoutP
               className="px-3 py-2 rounded-xl border border-gray-200 hover:bg-gray-50 text-xs font-bold text-gray-700 inline-flex items-center gap-1.5 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Sign Out</span>
+              <span className="hidden sm:inline">{t.signOut}</span>
             </button>
           </div>
         </div>

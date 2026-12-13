@@ -4,10 +4,13 @@ import { Milk, Phone, ShieldCheck, Loader2, ArrowRight, KeyRound } from 'lucide-
 import { farmerApi, unwrapData } from '../api/client';
 import { firebaseAuth, isFirebaseWebConfigured } from '../config/firebase';
 import { useFarmerAuthStore } from '../store/useFarmerAuthStore';
+import { useFarmerI18n } from '../i18n/translations';
+import { LanguageSelector } from '../components/LanguageSelector';
 import type { RegisteredDairySummary } from '../types/farmer';
 
 export function FarmerLoginPage() {
   const { setAuthSession } = useFarmerAuthStore();
+  const { t } = useFarmerI18n();
   const [mobile, setMobile] = useState('');
   const [otp, setOtp] = useState('');
   const [step, setStep] = useState<'PHONE' | 'OTP'>('PHONE');
@@ -84,16 +87,17 @@ export function FarmerLoginPage() {
     <div className="min-h-screen bg-gradient-to-br from-[#091e42] via-[#0d2d62] to-[#0052cc] flex items-center justify-center p-4">
       <div id="farmer-recaptcha-container" />
       <div className="bg-white rounded-3xl max-w-md w-full p-7 sm:p-8 shadow-2xl space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#0052cc] flex items-center justify-center text-white shadow-md">
-            <Milk className="w-6 h-6" />
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-[#0052cc] flex items-center justify-center text-white shadow-md shrink-0">
+              <Milk className="w-6 h-6" />
+            </div>
+            <div>
+              <h1 className="text-xl font-extrabold text-[#091e42]">{t.portalTitle}</h1>
+              <p className="text-xs text-gray-500 font-medium">{t.portalSubtitle}</p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-xl font-extrabold text-[#091e42]">LactoFlow Farmer Portal</h1>
-            <p className="text-xs text-gray-500 font-medium">
-              Check your milk collection, advances, feed &amp; bills
-            </p>
-          </div>
+          <LanguageSelector />
         </div>
 
         {error && (
@@ -106,7 +110,7 @@ export function FarmerLoginPage() {
           <form onSubmit={(e) => void handleSendOtp(e)} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-[#091e42] mb-1.5">
-                Registered Mobile Number
+                {t.mobileLabel}
               </label>
               <div className="relative">
                 <Phone className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -116,14 +120,12 @@ export function FarmerLoginPage() {
                   maxLength={10}
                   value={mobile}
                   onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                  placeholder="Enter 10-digit mobile number"
+                  placeholder={t.mobilePlaceholder}
                   className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#0052cc]"
                   required
                 />
               </div>
-              <p className="text-[11px] text-gray-500 mt-1.5">
-                Use the mobile number registered by your dairy owner.
-              </p>
+              <p className="text-[11px] text-gray-500 mt-1.5">{t.mobileHint}</p>
             </div>
 
             <button
@@ -134,11 +136,11 @@ export function FarmerLoginPage() {
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Sending OTP...</span>
+                  <span>{t.sendingOtp}</span>
                 </>
               ) : (
                 <>
-                  <span>Send OTP</span>
+                  <span>{t.sendOtp}</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
@@ -147,7 +149,7 @@ export function FarmerLoginPage() {
         ) : (
           <form onSubmit={(e) => void handleVerifyOtp(e)} className="space-y-4">
             <div className="p-3 rounded-xl bg-blue-50 border border-blue-100 text-xs text-[#0747a6] font-semibold flex items-center justify-between">
-              <span>OTP sent to +91 {cleanMobile}</span>
+              <span>{t.otpSentTo} {cleanMobile}</span>
               <button
                 type="button"
                 onClick={() => {
@@ -157,12 +159,12 @@ export function FarmerLoginPage() {
                 }}
                 className="underline font-bold cursor-pointer"
               >
-                Change
+                {t.change}
               </button>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#091e42] mb-1.5">Enter OTP</label>
+              <label className="block text-xs font-bold text-[#091e42] mb-1.5">{t.enterOtp}</label>
               <div className="relative">
                 <KeyRound className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
@@ -186,12 +188,12 @@ export function FarmerLoginPage() {
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Verifying...</span>
+                  <span>{t.verifying}</span>
                 </>
               ) : (
                 <>
                   <ShieldCheck className="w-4 h-4" />
-                  <span>Verify &amp; View My Dairies</span>
+                  <span>{t.verifyAndView}</span>
                 </>
               )}
             </button>

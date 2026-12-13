@@ -34,6 +34,11 @@ A full-stack, multi-tenant **Dairy Collection Center & Milk Society OS** built w
 - **Payments, Renewals & Audit Logs**: Track Razorpay and manual payments (`UPI`, `BANK_TRANSFER`, `CASH`), manage Super Admin team roles (`SUPER_ADMIN`, `SUPPORT_ADMIN`, `BILLING_ADMIN`), and view audit logs.
 - **Live Access Request Notifications**: Header notification bell polling `DAIRY_ACCESS_REQUESTED` events so Super Admins can review and restore dairy access immediately.
 
+### 5. Farmer / User Portal (`user-frontend/` — Port `5176`)
+- **Mobile + OTP Login**: Farmers authenticate with their registered 10-digit mobile number and OTP (`/api/v1/farmer-portal/auth/otp-login`).
+- **Registered-Dairy Discovery & Switcher**: Shows **only** the dairies (`Admin`) where a dairy owner registered the user's mobile number, with a persistent header switcher to move between dairies.
+- **Scoped Farmer Analytics**: Read-only **Overview**, **Milk Collection** (shift/date filters), **Advances**, **Feed & Sales**, and **Bill Settlements** (with printable receipt) in **English, Hindi, and Marathi**, strictly isolated per `(adminId, mobile)`.
+
 ---
 
 ## Tech Stack
@@ -55,6 +60,7 @@ A full-stack, multi-tenant **Dairy Collection Center & Milk Society OS** built w
 ├── ai-service/          # Node.js + TypeScript AI & Voice microservice (port 8080)
 ├── backend/             # Express + TypeScript + Prisma API server (port 5000)
 ├── frontend/            # React + Vite + Tailwind CSS Dairy Web App (port 5173)
+├── user-frontend/       # React + Vite Farmer / User Portal (port 5176)
 ├── docker-compose.yml   # Full-stack Docker setup (Postgres, Redis, Backend, AI, Frontend)
 ├── features.md          # AI, Agents & automation roadmap
 └── .env.example         # Root Docker Compose environment template
