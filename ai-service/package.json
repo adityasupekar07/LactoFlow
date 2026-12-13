@@ -14,7 +14,8 @@
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",
     "test:day1": "tsx src/tests/day1.test.ts",
-    "test:day2": "tsx src/tests/day2.test.ts"
+    "test:day2": "tsx src/tests/day2.test.ts",
+    "test:day3": "tsx src/tests/day3.test.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^3.0.0",
