@@ -4,6 +4,7 @@ import {
   Search,
   Edit3,
   RefreshCw,
+  CalendarPlus,
   Ban,
   CheckCircle2,
   Loader2,
@@ -50,6 +51,9 @@ export function DairiesPage() {
   const [statusReason, setStatusReason] = useState('');
 
   const [renewDairy, setRenewDairy] = useState<RegisteredDairy | null>(null);
+  const [extendDairy, setExtendDairy] = useState<RegisteredDairy | null>(null);
+  const [extendDate, setExtendDate] = useState('');
+  const [extendNotes, setExtendNotes] = useState('');
   const [renewForm, setRenewForm] = useState<{
     planId: string;
     billingCycle: SubscriptionBillingCycle;
@@ -115,6 +119,16 @@ export function DairiesPage() {
     },
   });
 
+  const extendMutation = useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: { extendUntilDate: string; notes?: string } }) =>
+      adminApi.post(`/dairies/${id}/subscriptions/extend`, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['super-admin', 'dairies'] });
+      queryClient.invalidateQueries({ queryKey: ['super-admin', 'dairy-detail'] });
+      queryClient.invalidateQueries({ queryKey: ['super-admin', 'analytics'] });
+    },
+  });
+
   const openEditModal = (d: RegisteredDairy) => {
     setEditDairy(d);
     setEditForm({
@@ -141,6 +155,48 @@ export function DairiesPage() {
       referenceNo: '',
       notes: '',
     });
+  };
+
+  const openExtendModal = (d: RegisteredDairy) => {
+    const currentEnd = d.subscriptions?.[0]?.endDate
+      ? new Date(d.subscriptions[0].endDate)
+      : new Date();
+    const base = currentEnd.getTime() > Date.now() ? currentEnd : new Date();
+    base.setDate(base.getDate() + 7);
+    setExtendDairy(d);
+    setExtendDate(base.toISOString().slice(0, 10));
+    setExtendNotes('');
+  };
+
+  const applyExtendPresetDays = (days: number) => {
+    const currentEnd = extendDairy?.subscriptions?.[0]?.endDate
+      ? new Date(extendDairy.subscriptions[0].endDate)
+      : new Date();
+    const base = currentEnd.getTime() > Date.now() ? currentEnd : new Date();
+    base.setDate(base.getDate() + days);
+    setExtendDate(base.toISOString().slice(0, 10));
+  };
+
+  const handleConfirmExtend = async () => {
+    if (!extendDairy || !extendDate) return;
+    setBanner(null);
+    try {
+      await extendMutation.mutateAsync({
+        id: extendDairy.id,
+        payload: {
+          extendUntilDate: extendDate,
+          notes: extendNotes.trim() || undefined,
+        },
+      });
+      setBanner({
+        type: 'success',
+        text: `Extended access for ${extendDairy.dairyName} until ${new Date(extendDate).toLocaleDateString('en-IN')}.`,
+      });
+      setExtendDairy(null);
+      setExtendNotes('');
+    } catch (err: any) {
+      setBanner({ type: 'error', text: err?.message || 'Failed to extend access' });
+    }
   };
 
   const handleSaveEdit = async () => {
@@ -224,6 +280,7 @@ export function DairiesPage() {
           onBack={() => setSelectedDairyId(null)}
           onEdit={(d) => openEditModal(d)}
           onRenew={(d) => openRenewModal(d)}
+          onExtend={(d) => openExtendModal(d)}
           onChangeStatus={(d, nextStatus) => {
             setStatusModal({ dairy: d, nextStatus });
             setStatusReason(d.statusReason || '');
@@ -366,13 +423,22 @@ export function DairiesPage() {
                           </button>
                         )}
                         {canBill && (
-                          <button
-                            type="button"
-                            onClick={() => openRenewModal(d)}
-                            className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#0052cc] font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer"
-                          >
-                            <RefreshCw className="w-3 h-3" /> Renew
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => openExtendModal(d)}
+                              className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <CalendarPlus className="w-3 h-3" /> Extend
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openRenewModal(d)}
+                              className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#0052cc] font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <RefreshCw className="w-3 h-3" /> Renew
+                            </button>
+                          </>
                         )}
                         {isSuperAdmin && (
                           <button
@@ -691,6 +757,80 @@ export function DairiesPage() {
                   className="px-4 py-2 rounded-xl bg-[#0052cc] text-white font-bold cursor-pointer"
                 >
                   Confirm Renewal
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Extend Access Till Date Modal */}
+      {extendDairy && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="text-base font-extrabold text-[#091e42]">
+                Extend Access — {extendDairy.dairyName}
+              </h3>
+              <button type="button" onClick={() => setExtendDairy(null)} className="cursor-pointer">
+                <X className="w-4 h-4 text-gray-500" />
+              </button>
+            </div>
+            <div className="space-y-3 text-xs">
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-gray-600">
+                Current expiry:{' '}
+                <strong className="text-[#091e42]">
+                  {extendDairy.subscriptions?.[0]?.endDate
+                    ? new Date(extendDairy.subscriptions[0].endDate).toLocaleDateString('en-IN')
+                    : 'No active subscription'}
+                </strong>
+              </div>
+              <div>
+                <label className="font-bold text-gray-600 block mb-1">Extend Access Until Date</label>
+                <input
+                  type="date"
+                  min={new Date(Date.now() + 86400000).toISOString().slice(0, 10)}
+                  value={extendDate}
+                  onChange={(e) => setExtendDate(e.target.value)}
+                  className="w-full px-3 py-2 border rounded-xl"
+                />
+                <div className="flex items-center gap-2 mt-2">
+                  {[7, 15, 30].map((days) => (
+                    <button
+                      key={days}
+                      type="button"
+                      onClick={() => applyExtendPresetDays(days)}
+                      className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[11px] cursor-pointer"
+                    >
+                      +{days} days
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <label className="font-bold text-gray-600 block mb-1">Reason / Note (Optional)</label>
+                <input
+                  value={extendNotes}
+                  onChange={(e) => setExtendNotes(e.target.value)}
+                  placeholder="e.g., Grace period extended for bank settlement"
+                  className="w-full px-3 py-2 border rounded-xl"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-3 border-t">
+                <button
+                  type="button"
+                  onClick={() => setExtendDairy(null)}
+                  className="px-4 py-2 rounded-xl bg-gray-100 font-bold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={extendMutation.isPending || !extendDate}
+                  onClick={() => void handleConfirmExtend()}
+                  className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold cursor-pointer disabled:opacity-60"
+                >
+                  {extendMutation.isPending ? 'Extending...' : 'Confirm Extension'}
                 </button>
               </div>
             </div>

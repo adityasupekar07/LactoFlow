@@ -6,6 +6,7 @@ import {
   SuperAdminRole,
 } from "@prisma/client";
 import { Router, Request, Response } from "express";
+import { z } from "zod";
 import { prisma } from "../../db/index.js";
 import { cache } from "../../services/cache.service.js";
 import ApiError from "../../utils/ApiError.js";
@@ -371,6 +372,141 @@ router.post(
     ]);
 
     res.status(200).json(new ApiResponse(200, "Subscription renewed successfully", result));
+  })
+);
+
+const extendAccessSchema = z.object({
+  extendUntilDate: z.string().trim().min(1, "extendUntilDate is required"),
+  notes: z.string().trim().max(500).optional(),
+});
+
+router.post(
+  "/:id/subscriptions/extend",
+  requireSuperAdminRoles(SuperAdminRole.SUPER_ADMIN, SuperAdminRole.BILLING_ADMIN),
+  asyncHandler(async (req: Request, res: Response) => {
+    const adminId = String(req.params.id);
+    const parsed = extendAccessSchema.safeParse(req.body);
+    if (!parsed.success) {
+      throw new ApiError(400, parsed.error.issues[0]?.message || "Invalid extension payload");
+    }
+
+    const rawDate = parsed.data.extendUntilDate;
+    const targetEndDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate)
+      ? new Date(`${rawDate}T23:59:59.999`)
+      : new Date(rawDate);
+
+    if (Number.isNaN(targetEndDate.getTime())) {
+      throw new ApiError(400, "Invalid extendUntilDate format");
+    }
+    if (targetEndDate.getTime() <= Date.now()) {
+      throw new ApiError(400, "Extension date must be in the future");
+    }
+
+    const dairy = await prisma.admin.findUnique({
+      where: { id: adminId },
+      select: {
+        id: true,
+        mobile: true,
+        subscriptions: {
+          orderBy: { endDate: "desc" },
+          take: 1,
+        },
+      },
+    });
+
+    if (!dairy) {
+      throw new ApiError(404, "Registered dairy not found", { code: "DAIRY_NOT_FOUND" });
+    }
+
+    const latestSub = dairy.subscriptions?.[0];
+    const now = new Date();
+
+    const subscription = await prisma.$transaction(async (tx) => {
+      let updatedSub;
+      let nextAdminStatus: DairyAccountStatus = DairyAccountStatus.ACTIVE;
+
+      if (latestSub) {
+        const nextSubStatus =
+          latestSub.status === SubscriptionStatus.TRIAL
+            ? SubscriptionStatus.TRIAL
+            : SubscriptionStatus.ACTIVE;
+        nextAdminStatus =
+          nextSubStatus === SubscriptionStatus.TRIAL
+            ? DairyAccountStatus.TRIAL
+            : DairyAccountStatus.ACTIVE;
+
+        updatedSub = await tx.dairySubscription.update({
+          where: { id: latestSub.id },
+          data: {
+            endDate: targetEndDate,
+            status: nextSubStatus,
+            notes: parsed.data.notes
+              ? `${latestSub.notes ? `${latestSub.notes} | ` : ""}Extended till ${rawDate}: ${parsed.data.notes}`
+              : latestSub.notes,
+          },
+          include: { plan: true },
+        });
+      } else {
+        const fallbackPlan = await tx.subscriptionPlan.findFirst({
+          where: { isActive: true },
+          orderBy: { priceMonthly: "asc" },
+        });
+        if (!fallbackPlan) {
+          throw new ApiError(404, "No active subscription plan found to attach", { code: "PLAN_NOT_FOUND" });
+        }
+
+        updatedSub = await tx.dairySubscription.create({
+          data: {
+            adminId,
+            planId: fallbackPlan.id,
+            status: SubscriptionStatus.ACTIVE,
+            billingCycle: SubscriptionBillingCycle.MONTHLY,
+            startDate: now,
+            endDate: targetEndDate,
+            autoRenew: false,
+            notes: parsed.data.notes || `Access extended till ${rawDate}`,
+          },
+          include: { plan: true },
+        });
+      }
+
+      await tx.admin.update({
+        where: { id: adminId },
+        data: {
+          accountStatus: nextAdminStatus,
+          statusReason: null,
+        },
+      });
+
+      await tx.superAdminAuditLog.create({
+        data: {
+          superAdminId: req.superAdmin!.id,
+          action: "EXTEND_ACCESS",
+          targetType: "DairySubscription",
+          targetId: updatedSub.id,
+          details: {
+            adminId,
+            extendUntilDate: targetEndDate.toISOString(),
+            notes: parsed.data.notes || null,
+          },
+          ipAddress: req.ip,
+        },
+      });
+
+      return updatedSub;
+    });
+
+    await Promise.all([
+      cache.del(cacheKeys.adminSession(adminId)),
+      cache.del(cacheKeys.adminByMobile(dairy.mobile)),
+    ]);
+
+    res.status(200).json(
+      new ApiResponse(200, "Dairy access extended successfully", {
+        subscription,
+        daysRemaining: calculateDaysRemaining(subscription.endDate),
+      })
+    );
   })
 );
 

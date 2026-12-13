@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   Ban,
   RefreshCw,
+  CalendarPlus,
   Edit3,
   Loader2,
   Phone,
@@ -43,6 +44,7 @@ interface DairyDetailViewProps {
   onBack: () => void;
   onEdit: (dairy: RegisteredDairy) => void;
   onRenew: (dairy: RegisteredDairy) => void;
+  onExtend: (dairy: RegisteredDairy) => void;
   onChangeStatus: (dairy: RegisteredDairy, nextStatus: DairyAccountStatus) => void;
 }
 
@@ -51,6 +53,7 @@ export function DairyDetailView({
   onBack,
   onEdit,
   onRenew,
+  onExtend,
   onChangeStatus,
 }: DairyDetailViewProps) {
   const { superAdmin } = useSuperAdminAuthStore();
@@ -99,13 +102,22 @@ export function DairyDetailView({
             </button>
           )}
           {canBill && (
-            <button
-              type="button"
-              onClick={() => onRenew(dairy)}
-              className="px-3.5 py-2 rounded-xl bg-[#0052cc] hover:bg-[#0747a6] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <RefreshCw className="w-3.5 h-3.5" /> Renew / Assign Plan
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => onExtend(dairy)}
+                className="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <CalendarPlus className="w-3.5 h-3.5" /> Extend Till Date
+              </button>
+              <button
+                type="button"
+                onClick={() => onRenew(dairy)}
+                className="px-3.5 py-2 rounded-xl bg-[#0052cc] hover:bg-[#0747a6] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" /> Renew / Assign Plan
+              </button>
+            </>
           )}
           {isSuperAdmin && (
             <button
