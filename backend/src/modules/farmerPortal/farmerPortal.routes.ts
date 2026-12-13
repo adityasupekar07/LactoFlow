@@ -79,11 +79,11 @@ async function getRegisteredDairiesForMobile(last10: string) {
 }
 
 function getFarmerCookieOptions() {
-  const isProduction = process.env.NODE_ENV === "production";
+  const isSecure = process.env.NODE_ENV === "production" && process.env.COOKIE_SECURE !== "false";
   return {
     httpOnly: true,
-    secure: isProduction,
-    sameSite: (isProduction ? "none" : "lax") as "none" | "lax",
+    secure: isSecure,
+    sameSite: (isSecure ? "none" : "lax") as "none" | "lax",
     maxAge: 7 * 24 * 60 * 60 * 1000,
     path: "/",
   };
@@ -144,11 +144,11 @@ router.get(
 router.post(
   "/auth/logout",
   asyncHandler(async (_req: Request, res: Response) => {
-    const isProduction = process.env.NODE_ENV === "production";
+    const isSecure = process.env.NODE_ENV === "production" && process.env.COOKIE_SECURE !== "false";
     res.clearCookie("farmerAccessToken", {
       httpOnly: true,
-      secure: isProduction,
-      sameSite: (isProduction ? "none" : "lax") as "none" | "lax",
+      secure: isSecure,
+      sameSite: (isSecure ? "none" : "lax") as "none" | "lax",
       path: "/",
     });
 

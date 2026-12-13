@@ -19,11 +19,11 @@ const loginSchema = z.object({
 });
 
 function getSuperAdminCookieOptions() {
-  const isProd = process.env.NODE_ENV === "production";
+  const isSecure = process.env.NODE_ENV === "production" && process.env.COOKIE_SECURE !== "false";
   return {
     httpOnly: true,
-    secure: isProd,
-    sameSite: (isProd ? "none" : "lax") as "none" | "lax",
+    secure: isSecure,
+    sameSite: (isSecure ? "none" : "lax") as "none" | "lax",
     path: "/",
     maxAge: 1000 * 60 * 60 * 12, // 12 hours
   };

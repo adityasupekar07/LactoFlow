@@ -23,44 +23,47 @@ from "../Admin/admin.service.js";
 /**
  * Cookie options helper for secure HttpOnly cookie management (Dual Token Architecture)
  */
+const useSecureCookie = () =>
+    process.env.NODE_ENV === "production" && process.env.COOKIE_SECURE !== "false";
+
 export const getAccessCookieOptions = (): CookieOptions => {
-    const isProduction = process.env.NODE_ENV === "production";
+    const isSecure = useSecureCookie();
     return {
         httpOnly: true,
-        secure: isProduction,
-        sameSite: (isProduction ? "none" : "lax") as "none" | "lax",
+        secure: isSecure,
+        sameSite: (isSecure ? "none" : "lax") as "none" | "lax",
         maxAge: 15 * 60 * 1000, // Short-lived: 15 minutes
         path: "/",
     };
 };
 
 export const getRefreshCookieOptions = (): CookieOptions => {
-    const isProduction = process.env.NODE_ENV === "production";
+    const isSecure = useSecureCookie();
     return {
         httpOnly: true,
-        secure: isProduction,
-        sameSite: (isProduction ? "none" : "lax") as "none" | "lax",
+        secure: isSecure,
+        sameSite: (isSecure ? "none" : "lax") as "none" | "lax",
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
         path: "/api/v1/auth", // Restricted only to auth endpoints (refresh/logout)
     };
 };
 
 export const getClearAccessCookieOptions = (): CookieOptions => {
-    const isProduction = process.env.NODE_ENV === "production";
+    const isSecure = useSecureCookie();
     return {
         httpOnly: true,
-        secure: isProduction,
-        sameSite: (isProduction ? "none" : "lax") as "none" | "lax",
+        secure: isSecure,
+        sameSite: (isSecure ? "none" : "lax") as "none" | "lax",
         path: "/",
     };
 };
 
 export const getClearRefreshCookieOptions = (): CookieOptions => {
-    const isProduction = process.env.NODE_ENV === "production";
+    const isSecure = useSecureCookie();
     return {
         httpOnly: true,
-        secure: isProduction,
-        sameSite: (isProduction ? "none" : "lax") as "none" | "lax",
+        secure: isSecure,
+        sameSite: (isSecure ? "none" : "lax") as "none" | "lax",
         path: "/api/v1/auth",
     };
 };
