@@ -2,6 +2,8 @@ import { getEnv } from "../config/env.js";
 import { ApiError } from "../utils/ApiError.js";
 import type { LlmProvider, SttProvider, TtsProvider } from "./interfaces.js";
 import { GeminiLlmProvider } from "./llm/gemini.provider.js";
+import { GroqWhisperSttProvider } from "./stt/groq.provider.js";
+import { GoogleCloudTtsProvider } from "./tts/google.provider.js";
 
 export function getLlmProvider(): LlmProvider {
   const env = getEnv();
@@ -15,18 +17,20 @@ export function getLlmProvider(): LlmProvider {
 
 export function getSttProvider(): SttProvider {
   const env = getEnv();
-  throw new ApiError(
-    501,
-    `STT provider '${env.STT_PROVIDER}' will be implemented in Day 4`,
-    "STT_NOT_IMPLEMENTED"
-  );
+  switch (env.STT_PROVIDER) {
+    case "groq":
+      return new GroqWhisperSttProvider(env.STT_MODEL);
+    default:
+      throw new ApiError(500, `Unsupported STT provider: ${env.STT_PROVIDER}`, "UNSUPPORTED_STT_PROVIDER");
+  }
 }
 
 export function getTtsProvider(): TtsProvider {
   const env = getEnv();
-  throw new ApiError(
-    501,
-    `TTS provider '${env.TTS_PROVIDER}' will be implemented in Day 4`,
-    "TTS_NOT_IMPLEMENTED"
-  );
+  switch (env.TTS_PROVIDER) {
+    case "google":
+      return new GoogleCloudTtsProvider();
+    default:
+      throw new ApiError(500, `Unsupported TTS provider: ${env.TTS_PROVIDER}`, "UNSUPPORTED_TTS_PROVIDER");
+  }
 }

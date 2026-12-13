@@ -1,12 +1,20 @@
 import { Router } from "express";
+import multer from "multer";
 import { z } from "zod";
 import { gatewayAuthMiddleware } from "../middleware/gatewayAuth.js";
 import { runSyncChat } from "../services/chat.service.js";
+import { generateSpeechForTenant, getAudioForTenant } from "../services/speech.service.js";
 import { formatSseEvent, runStreamChat } from "../services/stream.service.js";
+import { processVoiceInput } from "../services/voice.service.js";
 import { ApiError } from "../utils/ApiError.js";
 import conversationsRouter from "./conversations.routes.js";
 
 const router = Router();
+
+const voiceUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB max
+});
 
 router.use(gatewayAuthMiddleware);
 router.use("/conversations", conversationsRouter);
@@ -85,6 +93,91 @@ router.post("/chat/stream", async (req, res, next) => {
     if (!res.writableEnded) {
       res.end();
     }
+  } catch (err) {
+    next(err);
+  }
+});
+
+const speechRequestSchema = z.object({
+  text: z.string().trim().min(1, "Speech text is required").max(4000, "Speech text exceeds 4000 characters"),
+  language: z.enum(["en", "hi", "mr", "auto"]).optional().default("en"),
+  voice: z.string().trim().max(100).optional(),
+});
+
+const audioIdParamSchema = z.object({
+  audioId: z.string().regex(/^[a-zA-Z0-9-]+$/, "Invalid audio identifier"),
+});
+
+router.post("/voice", voiceUpload.single("audio"), async (req, res, next) => {
+  try {
+    const identity = req.gatewayIdentity!;
+    if (!req.file?.buffer || req.file.buffer.length === 0) {
+      throw new ApiError(400, "Audio file is required", "MISSING_AUDIO_FILE");
+    }
+
+    const rawLang = typeof req.body?.language === "string" ? req.body.language.trim().toLowerCase() : "auto";
+    const language = (["auto", "en", "hi", "mr"].includes(rawLang) ? rawLang : "auto") as
+      | "auto"
+      | "en"
+      | "hi"
+      | "mr";
+
+    const rawConvId = typeof req.body?.conversationId === "string" ? req.body.conversationId.trim() : "";
+    const conversationId = rawConvId && z.string().uuid().safeParse(rawConvId).success ? rawConvId : null;
+
+    const result = await processVoiceInput({
+      identity,
+      audioBuffer: req.file.buffer,
+      filename: req.file.originalname,
+      mimetype: req.file.mimetype,
+      language,
+      conversationId,
+    });
+
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/speech", async (req, res, next) => {
+  try {
+    const identity = req.gatewayIdentity!;
+    const parsed = speechRequestSchema.safeParse(req.body);
+    if (!parsed.success) {
+      throw new ApiError(
+        400,
+        parsed.error.issues[0]?.message || "Invalid speech request",
+        "INVALID_SPEECH_REQUEST"
+      );
+    }
+
+    const language = parsed.data.language === "auto" ? "en" : parsed.data.language;
+    const result = await generateSpeechForTenant(identity, {
+      text: parsed.data.text,
+      language,
+      voice: parsed.data.voice,
+    });
+
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/speech/audio/:audioId", async (req, res, next) => {
+  try {
+    const identity = req.gatewayIdentity!;
+    const parsed = audioIdParamSchema.safeParse(req.params);
+    if (!parsed.success) {
+      throw new ApiError(400, "Invalid audio identifier", "INVALID_AUDIO_ID");
+    }
+
+    const audioBuffer = await getAudioForTenant(identity.dairyId, parsed.data.audioId);
+    res.setHeader("Content-Type", "audio/mpeg");
+    res.setHeader("Content-Length", audioBuffer.length);
+    res.setHeader("Cache-Control", "private, no-store");
+    res.status(200).send(audioBuffer);
   } catch (err) {
     next(err);
   }

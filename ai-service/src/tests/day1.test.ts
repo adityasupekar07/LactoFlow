@@ -78,8 +78,8 @@ const llm = getLlmProvider();
 assert.equal(llm.providerName, "gemini");
 assert.equal(llm.modelName, "gemini-2.5-flash");
 
-assert.throws(() => getSttProvider(), (err: any) => err?.statusCode === 501);
-assert.throws(() => getTtsProvider(), (err: any) => err?.statusCode === 501);
+assert.throws(() => getSttProvider(), (err: any) => err?.statusCode === 503 && err?.code === "STT_NOT_CONFIGURED");
+assert.throws(() => getTtsProvider(), (err: any) => err?.statusCode === 503 && err?.code === "TTS_NOT_CONFIGURED");
 
 // 5. Health endpoint smoke test via ephemeral HTTP server
 const app = createApp();

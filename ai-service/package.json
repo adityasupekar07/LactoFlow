@@ -15,7 +15,8 @@
     "prisma:push": "prisma db push",
     "test:day1": "tsx src/tests/day1.test.ts",
     "test:day2": "tsx src/tests/day2.test.ts",
-    "test:day3": "tsx src/tests/day3.test.ts"
+    "test:day3": "tsx src/tests/day3.test.ts",
+    "test:day4": "tsx src/tests/day4.test.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^3.0.0",
@@ -26,6 +27,7 @@
     "express": "^5.2.1",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
     "prisma": "^6.19.3",
     "redis": "^5.12.1",
     "winston": "^3.19.0",
@@ -35,6 +37,7 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.3.0",
     "@types/node": "^24.10.0",
     "nodemon": "^3.1.14",
     "tsx": "^4.22.0",
