@@ -44,7 +44,7 @@ async function handleReadiness(_req: any, res: any) {
       },
       tts: {
         provider: env.TTS_PROVIDER,
-        configured: Boolean(env.GOOGLE_TTS_API_KEY),
+        configured: env.TTS_PROVIDER === "edge" ? true : Boolean(env.GOOGLE_TTS_API_KEY),
       },
     },
     timestamp: new Date().toISOString(),

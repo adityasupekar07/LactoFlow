@@ -24,7 +24,7 @@ const envSchema = z.object({
   STT_MODEL: z.string().min(1).default("whisper-large-v3-turbo"),
   GROQ_API_KEY: z.string().optional(),
 
-  TTS_PROVIDER: z.enum(["google"]).default("google"),
+  TTS_PROVIDER: z.enum(["google", "edge"]).default("edge"),
   TTS_VOICE_EN: z.string().min(1).default("en-IN-Standard-A"),
   TTS_VOICE_HI: z.string().min(1).default("hi-IN-Standard-A"),
   TTS_VOICE_MR: z.string().min(1).default("mr-IN-Standard-A"),

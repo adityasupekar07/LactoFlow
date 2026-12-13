@@ -14,6 +14,7 @@ process.env.AI_INTERNAL_TOKEN_SECRET = "test-internal-hmac-secret-at-least-32-ch
 process.env.LLM_PROVIDER = "gemini";
 process.env.LLM_MODEL = "gemini-2.5-flash";
 process.env.GEMINI_API_KEY = "";
+process.env.GROQ_API_KEY = "";
 resetEnvCacheForTest();
 
 // 1. Env config validation
@@ -79,7 +80,7 @@ assert.equal(llm.providerName, "gemini");
 assert.equal(llm.modelName, "gemini-2.5-flash");
 
 assert.throws(() => getSttProvider(), (err: any) => err?.statusCode === 503 && err?.code === "STT_NOT_CONFIGURED");
-assert.throws(() => getTtsProvider(), (err: any) => err?.statusCode === 503 && err?.code === "TTS_NOT_CONFIGURED");
+assert.equal(getTtsProvider().providerName, "edge");
 
 // 5. Health endpoint smoke test via ephemeral HTTP server
 const app = createApp();

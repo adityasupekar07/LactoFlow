@@ -3,6 +3,7 @@ import { ApiError } from "../utils/ApiError.js";
 import type { LlmProvider, SttProvider, TtsProvider } from "./interfaces.js";
 import { GeminiLlmProvider } from "./llm/gemini.provider.js";
 import { GroqWhisperSttProvider } from "./stt/groq.provider.js";
+import { EdgeTtsProvider } from "./tts/edge.provider.js";
 import { GoogleCloudTtsProvider } from "./tts/google.provider.js";
 
 export function getLlmProvider(): LlmProvider {
@@ -28,6 +29,8 @@ export function getSttProvider(): SttProvider {
 export function getTtsProvider(): TtsProvider {
   const env = getEnv();
   switch (env.TTS_PROVIDER) {
+    case "edge":
+      return new EdgeTtsProvider();
     case "google":
       return new GoogleCloudTtsProvider();
     default:
