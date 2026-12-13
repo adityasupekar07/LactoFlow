@@ -39,7 +39,7 @@ export function MilkCollectionTab({ adminId }: MilkCollectionTabProps) {
   return (
     <div className="space-y-4">
       {/* Filters */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-4 flex flex-wrap items-end gap-3 text-xs">
+      <div className="bg-white rounded-2xl border border-gray-200 p-4 grid grid-cols-1 sm:flex sm:flex-wrap sm:items-end gap-3 text-xs">
         <div>
           <label className="block font-bold text-gray-600 mb-1">{t.shift}</label>
           <select
@@ -48,7 +48,7 @@ export function MilkCollectionTab({ adminId }: MilkCollectionTabProps) {
               setShift(e.target.value as '' | 'MORNING' | 'EVENING');
               setPage(1);
             }}
-            className="px-3 py-2 rounded-xl border border-gray-200 bg-white font-semibold"
+            className="w-full sm:w-auto px-3 py-2 rounded-xl border border-gray-200 bg-white font-semibold"
           >
             <option value="">{t.allShifts}</option>
             <option value="MORNING">MORNING</option>
@@ -64,7 +64,7 @@ export function MilkCollectionTab({ adminId }: MilkCollectionTabProps) {
               setFrom(e.target.value);
               setPage(1);
             }}
-            className="px-3 py-2 rounded-xl border border-gray-200"
+            className="w-full sm:w-auto px-3 py-2 rounded-xl border border-gray-200"
           />
         </div>
         <div>
@@ -76,7 +76,7 @@ export function MilkCollectionTab({ adminId }: MilkCollectionTabProps) {
               setTo(e.target.value);
               setPage(1);
             }}
-            className="px-3 py-2 rounded-xl border border-gray-200"
+            className="w-full sm:w-auto px-3 py-2 rounded-xl border border-gray-200"
           />
         </div>
         {(shift || from || to) && (

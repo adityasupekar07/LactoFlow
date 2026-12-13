@@ -91,7 +91,7 @@ export default function LandingPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-white font-sans text-[#091e42]">
+    <div className="min-h-screen bg-white font-sans text-[#091e42] overflow-x-hidden">
       
       {/* ─────────────────────────────────────────────────────────────
           GLOBAL HEADER (Atlassian Light Navigation)

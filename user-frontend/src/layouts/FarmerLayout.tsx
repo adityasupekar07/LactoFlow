@@ -35,10 +35,10 @@ export function FarmerLayout({ activeTab, onTabChange, children }: FarmerLayoutP
   ];
 
   return (
-    <div className="min-h-screen bg-[#f4f5f7] flex flex-col">
+    <div className="min-h-screen bg-[#f4f5f7] flex flex-col overflow-x-hidden">
       {/* Top Header with Dairy Switcher */}
-      <header className="sticky top-0 z-40 bg-white border-b border-gray-200 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto h-16 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-40 bg-white border-b border-gray-200 px-3 sm:px-6">
+        <div className="max-w-6xl mx-auto min-h-16 py-2.5 sm:py-0 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-[#0052cc] flex items-center justify-center text-white shrink-0">
               <Milk className="w-5 h-5" />
@@ -53,19 +53,19 @@ export function FarmerLayout({ activeTab, onTabChange, children }: FarmerLayoutP
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0 max-w-full">
             <LanguageSelector />
             {/* Dairy Switcher */}
             {dairies.length > 0 && (
-              <div className="relative">
-                <Building2 className="w-3.5 h-3.5 text-[#0052cc] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <div className="relative max-w-[165px] sm:max-w-[240px]">
+                <Building2 className="w-3.5 h-3.5 text-[#0052cc] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <select
                   value={selectedDairyId || ''}
                   onChange={(e) => {
                     const val = e.target.value;
                     selectDairy(val === '__ALL__' ? null : val);
                   }}
-                  className="appearance-none pl-8 pr-8 py-2 rounded-xl bg-blue-50 border border-blue-200 text-xs font-bold text-[#0052cc] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0052cc]"
+                  className="w-full appearance-none pl-7 pr-7 py-2 rounded-xl bg-blue-50 border border-blue-200 text-xs font-bold text-[#0052cc] truncate cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0052cc]"
                   title="Switch Registered Dairy"
                 >
                   {dairies.map((d) => (

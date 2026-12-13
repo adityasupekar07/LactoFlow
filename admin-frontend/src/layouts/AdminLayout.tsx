@@ -203,7 +203,7 @@ export function AdminLayout({ activeTab, onTabChange, children }: AdminLayoutPro
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden">
+                <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] sm:w-96 max-w-sm bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden">
                   <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between bg-gray-50/70">
                     <span className="text-xs font-extrabold text-[#091e42] uppercase tracking-wider">
                       Access Requests

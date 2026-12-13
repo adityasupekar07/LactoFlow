@@ -8,8 +8,8 @@ export function DairySelectPage() {
   const { t } = useFarmerI18n();
 
   return (
-    <div className="min-h-screen bg-[#f4f5f7] flex flex-col">
-      <header className="bg-white border-b border-gray-200 px-4 sm:px-6 h-16 flex items-center justify-between">
+    <div className="min-h-screen bg-[#f4f5f7] flex flex-col overflow-x-hidden">
+      <header className="bg-white border-b border-gray-200 px-4 sm:px-6 min-h-16 py-2.5 sm:py-0 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-[#0052cc] flex items-center justify-center text-white">
             <Milk className="w-5 h-5" />
