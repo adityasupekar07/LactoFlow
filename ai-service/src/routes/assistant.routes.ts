@@ -2,7 +2,7 @@ import { Router } from "express";
 import multer from "multer";
 import { z } from "zod";
 import { gatewayAuthMiddleware } from "../middleware/gatewayAuth.js";
-import { runSyncChat } from "../services/chat.service.js";
+import { formatTextForSpeech, runSyncChat } from "../services/chat.service.js";
 import { generateSpeechForTenant, getAudioForTenant } from "../services/speech.service.js";
 import { formatSseEvent, runStreamChat } from "../services/stream.service.js";
 import { processVoiceInput } from "../services/voice.service.js";
@@ -157,8 +157,9 @@ router.post("/speech", async (req, res, next) => {
     }
 
     const language = parsed.data.language === "auto" ? "en" : parsed.data.language;
+    const spokenText = formatTextForSpeech(parsed.data.text) || parsed.data.text;
     const result = await generateSpeechForTenant(identity, {
-      text: parsed.data.text,
+      text: spokenText,
       language,
       voice: parsed.data.voice,
     });

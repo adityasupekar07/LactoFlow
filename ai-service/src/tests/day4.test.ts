@@ -4,6 +4,7 @@ import { resetEnvCacheForTest } from "../config/env.js";
 import { GroqWhisperSttProvider } from "../providers/stt/groq.provider.js";
 import { GoogleCloudTtsProvider } from "../providers/tts/google.provider.js";
 import { createApp } from "../server.js";
+import { formatTextForSpeech } from "../services/chat.service.js";
 import { getAudioForTenant, storeAudioForTenant } from "../services/speech.service.js";
 
 process.env.NODE_ENV = "test";
@@ -127,6 +128,14 @@ try {
     body: JSON.stringify({ text: "   " }),
   });
   assert.equal(emptySpeechRes.status, 400);
+
+  // 5. Speech summary formatter strips mobile/parentheticals/trailing zeros
+  const spokenSummary = formatTextForSpeech(
+    "Here are the collection details for Farmer #1 (Name: ad) for today (2026-12-13):\nToday's Collection Quantity: 0.000 Litres\nMobile: 8987798797\nPending: ₹4,354.20"
+  );
+  assert.ok(!spokenSummary.includes("8987798797"), "Should strip mobile number from speech");
+  assert.ok(!spokenSummary.includes("0.000"), "Should simplify 0.000 to 0");
+  assert.ok(spokenSummary.includes("4,354.20 rupees"), "Should format rupee amount naturally");
 
   console.log("✅ ai-service Day 4 tests passed all assertions");
 } finally {

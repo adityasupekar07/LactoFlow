@@ -16,6 +16,44 @@ export interface SyncChatInput {
   voice?: string;
 }
 
+export function formatTextForSpeech(rawText: string): string {
+  if (!rawText) return "";
+
+  let cleaned = rawText
+    // Remove parenthetical notes/dates like (2026-12-13) or (Note: ...)
+    .replace(/\([^)]*\)/g, " ")
+    // Strip markdown bold/italic/headings/code
+    .replace(/[*_`#>]+/g, "")
+    // Remove phone/mobile lines so TTS doesn't read 10-digit numbers
+    .replace(/^\s*[-•]?\s*(mobile|phone|contact)\s*:.*$/gim, "")
+    // Simplify trailing .000 / .00 decimals (e.g. 126.000 -> 126)
+    .replace(/(\d+)\.0{2,3}\b/g, "$1")
+    // Speak ₹ nicely
+    .replace(/₹\s*([\d,]+(?:\.\d+)?)/g, "$1 rupees")
+    // Collapse newlines and spaces into natural pauses
+    .replace(/\r?\n+/g, ". ")
+    .replace(/\s*\.\s*\./g, ".")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
+  // Keep only the first 2-3 key sentences (max ~280 chars)
+  const sentences = cleaned
+    .split(/(?<=[.!?।])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (sentences.length === 0) return cleaned.slice(0, 280);
+
+  let spoken = "";
+  for (const sentence of sentences.slice(0, 3)) {
+    const candidate = spoken ? `${spoken} ${sentence}` : sentence;
+    if (candidate.length > 280 && spoken) break;
+    spoken = candidate;
+  }
+
+  return spoken || sentences[0].slice(0, 280);
+}
+
 export async function tryGenerateSpeech(
   identity: GatewayIdentity,
   text: string,
@@ -28,10 +66,13 @@ export async function tryGenerateSpeech(
   if (!options.voiceOutputMode || options.voiceOutputMode === "TEXT_ONLY" || !text.trim()) {
     return null;
   }
+  const spokenText = formatTextForSpeech(text);
+  if (!spokenText) return null;
+
   const ttsLang = options.language && options.language !== "auto" ? options.language : "en";
   try {
     return await generateSpeechForTenant(identity, {
-      text: text.slice(0, 4000),
+      text: spokenText,
       language: ttsLang,
       voice: options.voice,
     });
@@ -52,7 +93,7 @@ export function buildDairySystemPrompt(language?: "auto" | "en" | "hi" | "mr"): 
     "Always use the provided read-only dairy tools to fetch real-time numbers for milk collection, farmers, feed stock, expenses, pending payments, and business analytics.",
     "Never fabricate or guess financial figures, farmer balances, or quantities.",
     "If a tool returns an error or partial data, clearly state what could not be retrieved.",
-    "Only reply in English, Hindi, or Marathi (never use Tamil, Gujarati, or other unrelated scripts). Keep answers concise, accurate, and easy to read.",
+    "Only reply in English, Hindi, or Marathi (never use Tamil, Gujarati, or other unrelated scripts). Lead with the most important numbers first in 1-3 short sentences, without repeating raw phone numbers or unnecessary metadata.",
     language && language !== "auto" ? `Preferred response language: ${language}.` : "",
   ]
     .filter(Boolean)
